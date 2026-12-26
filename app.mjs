@@ -202,7 +202,7 @@ const dom = {
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 /** 图片可用性：文件路径 → 'loading' | 'ready' | 'error'（只记录真实加载结果） */
-const art = { scenes: {}, portraits: {} };
+const art = { scenes: {}, sceneUrls: {}, portraits: {} };
 /** 已经解码过的图片对象：保住引用，避免"标记 ready 之后被回收又重新解码"时画出空白帧 */
 const decodedArt = new Map();
 const MAX_DECODED_ART = 24;
@@ -478,10 +478,12 @@ function loadSceneArt(sceneId, options = {}) {
   art.scenes[file] = 'loading';
   const img = new Image();
   keepImage(img, file);
+  const src = options.force ? `${file}?retry=${Date.now()}` : file;
   img.onload = () => {
     // 图片解码完成后才标记 ready：进度标志不能跑在解码前面（G1 复核的实际现象）
     decodeThen(img, () => {
       art.scenes[file] = 'ready';
+      if (art.sceneUrls) art.sceneUrls[file] = src;
       if (screen === 'game') { renderScene(); renderSpeaker(); }
       trimDecodedArt();
     });
@@ -490,7 +492,7 @@ function loadSceneArt(sceneId, options = {}) {
     art.scenes[file] = 'error';
     if (screen === 'game') { renderScene(); renderSpeaker(); }
   };
-  img.src = file;
+  img.src = src;
 }
 
 function loadPortraitArt(file, options = {}) {
@@ -744,7 +746,8 @@ function renderScene(options = {}) {
   if (artState === 'ready' && paintedSceneFile !== file) {
     const target = layers[sceneLayerIndex % 2];
     const other = layers[(sceneLayerIndex + 1) % 2];
-    target.style.backgroundImage = `linear-gradient(180deg, rgba(9, 13, 22, 0.08), rgba(9, 13, 22, 0.28)), url("${file}")`;
+    const paintUrl = art.sceneUrls[file] || file;
+    target.style.backgroundImage = `linear-gradient(180deg, rgba(9, 13, 22, 0.08), rgba(9, 13, 22, 0.28)), url("${paintUrl}")`;
     target.classList.add('active');
     other.classList.remove('active');
     sceneLayerIndex += 1;

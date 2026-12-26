@@ -124,52 +124,53 @@
       </section>
     </section>
 
-    <!-- 档案 -->
-    <aside class="overlay" id="dossier" hidden role="dialog" aria-modal="true" aria-labelledby="dossier-title">
-      <div class="overlay-panel">
-        <header class="overlay-head">
-          <h2 id="dossier-title">人物与阵营档案</h2>
-          <button id="btn-close-dossier" class="btn ghost" type="button">关闭 <span class="key-chip">Esc</span></button>
-        </header>
-        <div class="overlay-scroll" id="dossier-body"></div>
-      </div>
-    </aside>
-
-    <!-- 对话回放 -->
-    <aside class="overlay" id="backlog" hidden role="dialog" aria-modal="true" aria-labelledby="backlog-title">
-      <div class="overlay-panel">
-        <header class="overlay-head">
-          <h2 id="backlog-title">对话回放</h2>
-          <button id="btn-close-backlog" class="btn ghost" type="button">关闭 <span class="key-chip">Esc</span></button>
-        </header>
-        <ol class="overlay-scroll backlog-list" id="backlog-list"></ol>
-      </div>
-    </aside>
-
-    <!-- 存档 -->
-    <aside class="overlay" id="saves" hidden role="dialog" aria-modal="true" aria-labelledby="saves-title">
-      <div class="overlay-panel">
-        <header class="overlay-head">
-          <h2 id="saves-title">存档</h2>
-          <button id="btn-close-saves" class="btn ghost" type="button">关闭 <span class="key-chip">Esc</span></button>
-        </header>
-        <p class="saves-note" id="saves-note"></p>
-        <div class="overlay-scroll" id="saves-body"></div>
-      </div>
-    </aside>
-
-    <!-- 确认 -->
-    <aside class="overlay confirm-overlay" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-      <div class="overlay-panel confirm-panel">
-        <h2 id="confirm-title">确认</h2>
-        <p class="confirm-message" id="confirm-message"></p>
-        <div class="confirm-actions">
-          <button id="btn-confirm-ok" class="btn primary" type="button">确认</button>
-          <button id="btn-confirm-cancel" class="btn" type="button">取消</button>
-        </div>
-      </div>
-    </aside>
   </main>
+
+  <!-- 档案 -->
+  <aside class="overlay" id="dossier" hidden role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+    <div class="overlay-panel">
+      <header class="overlay-head">
+        <h2 id="dossier-title">人物与阵营档案</h2>
+        <button id="btn-close-dossier" class="btn ghost" type="button">关闭 <span class="key-chip">Esc</span></button>
+      </header>
+      <div class="overlay-scroll" id="dossier-body"></div>
+    </div>
+  </aside>
+
+  <!-- 对话回放 -->
+  <aside class="overlay" id="backlog" hidden role="dialog" aria-modal="true" aria-labelledby="backlog-title">
+    <div class="overlay-panel">
+      <header class="overlay-head">
+        <h2 id="backlog-title">对话回放</h2>
+        <button id="btn-close-backlog" class="btn ghost" type="button">关闭 <span class="key-chip">Esc</span></button>
+      </header>
+      <ol class="overlay-scroll backlog-list" id="backlog-list"></ol>
+    </div>
+  </aside>
+
+  <!-- 存档 -->
+  <aside class="overlay" id="saves" hidden role="dialog" aria-modal="true" aria-labelledby="saves-title">
+    <div class="overlay-panel">
+      <header class="overlay-head">
+        <h2 id="saves-title">存档</h2>
+        <button id="btn-close-saves" class="btn ghost" type="button">关闭 <span class="key-chip">Esc</span></button>
+      </header>
+      <p class="saves-note" id="saves-note"></p>
+      <div class="overlay-scroll" id="saves-body"></div>
+    </div>
+  </aside>
+
+  <!-- 确认 -->
+  <aside class="overlay confirm-overlay" id="confirm" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="overlay-panel confirm-panel">
+      <h2 id="confirm-title">确认</h2>
+      <p class="confirm-message" id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button id="btn-confirm-ok" class="btn primary" type="button">确认</button>
+        <button id="btn-confirm-cancel" class="btn" type="button">取消</button>
+      </div>
+    </div>
+  </aside>
 
   <script type="module" src="app.mjs"></script>
 </body>

@@ -3,7 +3,7 @@
 一部以机甲战争、舰上生活和伙伴羁绊为主题的分支视觉小说。
 
 [在线游玩](https://gitvirgin.github.io/steel-wing-covenant/) ·
-[下载 v1.0.0](https://github.com/GITVIRGIN/steel-wing-covenant/releases/tag/v1.0.0)
+[下载 v1.1.0](https://github.com/GITVIRGIN/steel-wing-covenant/releases/tag/v1.1.0)
 
 ## 游戏内容
 

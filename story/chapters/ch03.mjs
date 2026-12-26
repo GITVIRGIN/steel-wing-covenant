@@ -1,4181 +1,4266 @@
-// 钢翼盟约 / STEEL-WING COVENANT — 第三章「沧澜」章节模块（纯数据，无 import、无运行时 I/O）
-//
-// 契约见 candidate/production/contracts-g1/CHAPTER_MODULE_CONTRACT.md；世界固定事实见
-// contracts-g1/dist/story/{catalog,world,characters,scenes}.mjs；美术身份见 ART_IDENTITY_LOCK.json。
-//
-// 入口 c3_01；章末结果 out_ch3_concord / out_ch3_scarlet / out_ch3_spire / out_ch3_neutral，
-// 四个结果的 continuesTo 都是 ch04。本章内部无环，跨章只通过章末结果连接。
-//
-// 时间线（本轮整改后的唯一口径，与已批准美术的光线一致）：
-//   D1 轨道：等窗口（02:00 起），窗口是 D1 14:10（灰塔路线提前到 05:20；诺瓦路线压后到 15:10）。
-//   D1 黄昏—夜：下午落地接舷，街上买东西与军需栈房对档案（城市图=雨后蓝调黄昏），
-//                东岬海堤选走绕路（海岸图=傍晚斜光），深夜回船补件。
-//   D2 上午—午后：台地旧基站（地表图=上午硬光）→ 地面遭遇战 → 近海海战（黄昏入夜）。
-//   D2 夜：回船，机库分面与过夜检修，医务舱私下对话
-//             （机库图 / 医务舱图都是船内封闭舱室，地面阶段不用任何带星空窗景的房间）。
-//   D3 傍晚六点半：民政所核对（基廷把最后时限压到当天零点）→ 当晚二十一点四十分出港入轨 → 舰桥三方同时要人。
-//   D3 夜—D4：四个章末结果各自起飞回到轨道；夜枭右腿接口箱按汛前检修单重新接回通电，
-//                这是本轮地面阶段的临时断电，不是永久拆除（接口箱的拆与不拆是第四章的事）。
-//
-// 四个章末结果都把渡鸦号写回沧澜轨道、薇拉在船上，并各自保留自己的路线代价：
-//   联合=当面核对窗口排到联合港；赤垣=她自己去站上把接应线接上，代价留在那里；
-//   灰塔=观测单元装到船上、诺瓦当常驻技术员；中立=三边都回绝、船员公开分歧且仍未和解。
-//
-// 说话人：narration / system / player / ivna / doran / nova / vera，
-// 加上 authoring-additions.json 已批准的 keating 与 vester（登记申请见 ch03-cast-additions.json）。
-// 每个节点只写一个实际说话人；另一人的回答是另一个节点。选项节点使用 choices 字段（引擎读的就是这个）。
-//
-// 知识纪律：本章坐实「薇拉档案上的名字属于一个死人」。
-//   c3_choice_name 的三条路线都包含她第一次说「我不想」并且同一条路上坐实名字，
-//   因此 vera_refused_once / vera_true_name_known / bridge_coordinates 在三路上都成立，
-//   这是本章的必答而不是奖励；分歧落在她拒绝之后去了哪里。
-
+// 钢翼盟约 — 第三章 · 沧澜（单一事实源，已合并 v6/v7/v8 修订）
 export const CHAPTER = {
-  number: 3,
-  id: 'ch03',
-  nodeIdPrefix: 'c3_',
-  title: '第三章 · 沧澜',
-  badge: '第三章',
-  status: 'complete',
-  entry: 'c3_01',
-  nextChapter: 'ch04',
-  contentTarget: {
-    mainPathCjk: 14000,
-    note: '一条正常完整路径 14,000–15,000 个中文可读字符（不含标点、空白、数字与拉丁字母）；实际值见 contentActual 与同目录 ch03-notes.json。'
+  "number": 3,
+  "id": "ch03",
+  "nodeIdPrefix": "c3_",
+  "title": "第三章 · 沧澜",
+  "badge": "第三章",
+  "status": "complete",
+  "entry": "c3_01",
+  "nextChapter": "ch04",
+  "contentTarget": {
+    "mainPathCjk": 14000,
+    "note": "一条正常完整路径 14,000–15,000 个中文可读字符（不含标点、空白、数字与拉丁字母）；实际值见 contentActual 与同目录 ch03-notes.json。"
   },
-  contentActual: {
-    mainPathCjk: 15646,
-    corpusCjk: 22863,
-    nodes: 299,
-    choices: 8,
-    options: 24,
-    measuredAt: '2026-09-12',
-    method: 'drafts/ch03-selfcheck.mjs（临时自检脚本，非交付物）的默认（有界）口径：从 c3_01 按引擎语义（requires / nextIf / variants / 选项顺序 / effects）走 64 条有界路径（8 个选择节点 × 8 个选项索引，越界取最后一个可用项）+ 3 条显式正常路线 + 4 条策略路线；只统计该路径上真正显示的文本（节点文本或命中的变体 + 被选项的文案 + 该选项的反应），不把互斥分支相加；语料总量统计全章节点文本、变体、选项文案与选项反应。CJK 判定为 [\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-FAFF]，不含标点、空白、数字与拉丁字母。本轮不做「节点 × 旗标」的逐状态枚举：本章 requires 总数为 0，旗标不构成门槛，静态链接遍历（全部 target 存在、299 节点从入口静态可达、无环）与逐状态枚举在本章等价。重复键审计直接读 ch03.mjs 源码统计 nodes / outcomes 两张表第一层键；当前 299 / 4，重复 0，加载后的对象与源码键数一致。',
-    routeWitness: {
-      mainPath_allFirstAvailable: 17054,
-      mainPath_allSecondAvailable: 16032,
-      mainPath_allLastAvailable: 15646,
-      routeA_standard_direct: 16006,
-      routeB_coast_detour: 16982,
-      routeC_graytower_paid_window: 15626,
-      out_ch3_concord: 16101,
-      out_ch3_scarlet: 17263,
-      out_ch3_spire: 17137,
-      out_ch3_neutral: 17040,
-      minimumWitnessedPath: 15626
+  "contentActual": {
+    "mainPathCjk": 15646,
+    "corpusCjk": 22863,
+    "nodes": 299,
+    "choices": 8,
+    "options": 24,
+    "measuredAt": "2026-09-12",
+    "method": "drafts/ch03-selfcheck.mjs（临时自检脚本，非交付物）的默认（有界）口径：从 c3_01 按引擎语义（requires / nextIf / variants / 选项顺序 / effects）走 64 条有界路径（8 个选择节点 × 8 个选项索引，越界取最后一个可用项）+ 3 条显式正常路线 + 4 条策略路线；只统计该路径上真正显示的文本（节点文本或命中的变体 + 被选项的文案 + 该选项的反应），不把互斥分支相加；语料总量统计全章节点文本、变体、选项文案与选项反应。CJK 判定为 [\\u3400-\\u4DBF\\u4E00-\\u9FFF\\uF900-FAFF]，不含标点、空白、数字与拉丁字母。本轮不做「节点 × 旗标」的逐状态枚举：本章 requires 总数为 0，旗标不构成门槛，静态链接遍历（全部 target 存在、299 节点从入口静态可达、无环）与逐状态枚举在本章等价。重复键审计直接读 ch03.mjs 源码统计 nodes / outcomes 两张表第一层键；当前 299 / 4，重复 0，加载后的对象与源码键数一致。",
+    "routeWitness": {
+      "mainPath_allFirstAvailable": 17054,
+      "mainPath_allSecondAvailable": 16032,
+      "mainPath_allLastAvailable": 15646,
+      "routeA_standard_direct": 16006,
+      "routeB_coast_detour": 16982,
+      "routeC_graytower_paid_window": 15626,
+      "out_ch3_concord": 16101,
+      "out_ch3_scarlet": 17263,
+      "out_ch3_spire": 17137,
+      "out_ch3_neutral": 17040,
+      "minimumWitnessedPath": 15626
     },
-    toneSplit: {
-      corpus: { combat: 2906, duty: 13521, offDuty: 6436 },
-      allFirstAvailable: { combat: 2104, duty: 9576, offDuty: 5374, offDutyShare: 0.3151 },
-      allLastAvailable: { combat: 2075, duty: 9458, offDuty: 4113, offDutyShare: 0.2629 }
+    "toneSplit": {
+      "corpus": {
+        "combat": 2906,
+        "duty": 13521,
+        "offDuty": 6436
+      },
+      "allFirstAvailable": {
+        "combat": 2104,
+        "duty": 9576,
+        "offDuty": 5374,
+        "offDutyShare": 0.3151
+      },
+      "allLastAvailable": {
+        "combat": 2075,
+        "duty": 9458,
+        "offDuty": 4113,
+        "offDutyShare": 0.2629
+      }
     },
-    audit: {
-      boundedWalks: 64,
-      boundedWalksRange: [16101, 17263],
-      boundedWalksAllTerminal: true,
-      staticLinks: { reachableFromEntry: 299, unreachable: 0, cycles: 0, requiresTotal: 0, missingTargets: 0 },
-      duplicateKeys: { nodesKeys: 299, outcomesKeys: 4, loadedNodes: 299, loadedOutcomes: 4, duplicates: 0 },
-      previousFullSearch: { mode: 'full（保留，本轮未运行）', states: 140063, cap: 400000 }
+    "audit": {
+      "boundedWalks": 64,
+      "boundedWalksRange": [
+        16101,
+        17263
+      ],
+      "boundedWalksAllTerminal": true,
+      "staticLinks": {
+        "reachableFromEntry": 299,
+        "unreachable": 0,
+        "cycles": 0,
+        "requiresTotal": 0,
+        "missingTargets": 0
+      },
+      "duplicateKeys": {
+        "nodesKeys": 299,
+        "outcomesKeys": 4,
+        "loadedNodes": 299,
+        "loadedOutcomes": 4,
+        "duplicates": 0
+      },
+      "previousFullSearch": {
+        "mode": "full（保留，本轮未运行）",
+        "states": 140063,
+        "cap": 400000
+      }
     },
-    note: '四个章末结果各有一条见证路径（本轮 64 条有界走法口径：最短 16,101，最长 17,263；三条显式「正常路线」15,626 / 16,006 / 16,982；最短主干 15,646）。全部高于 14,000 的下限：本轮不做逐状态穷举，改用「64 条有界走法 + 静态链接 + 重复键审计」，因为本章 requires 总数为 0，旗标不构成门槛，两种口径在本章等价。取舍与逐项理由见 ch03-notes.json 的 contentActual.trimPolicy 与 repairsR2。'
+    "note": "四个章末结果各有一条见证路径（本轮 64 条有界走法口径：最短 16,101，最长 17,263；三条显式「正常路线」15,626 / 16,006 / 16,982；最短主干 15,646）。全部高于 14,000 的下限：本轮不做逐状态穷举，改用「64 条有界走法 + 静态链接 + 重复键审计」，因为本章 requires 总数为 0，旗标不构成门槛，两种口径在本章等价。取舍与逐项理由见 ch03-notes.json 的 contentActual.trimPolicy 与 repairsR2。"
   },
-  decisions: [
-    'c3_choice_city',
-    'c3_choice_market',
-    'c3_choice_veteran',
-    'c3_choice_detour',
-    'c3_choice_plateau',
-    'c3_choice_firefight',
-    'c3_choice_sea',
-    'c3_choice_name'
+  "decisions": [
+    "c3_choice_city",
+    "c3_choice_market",
+    "c3_choice_veteran",
+    "c3_choice_detour",
+    "c3_choice_plateau",
+    "c3_choice_firefight",
+    "c3_choice_sea",
+    "c3_choice_name"
   ],
-  outcomeNodeIds: ['out_ch3_concord', 'out_ch3_scarlet', 'out_ch3_spire', 'out_ch3_neutral'],
-  scenes: ['orbit', 'planet_approach', 'city', 'coast', 'surface', 'landbattle', 'seabattle', 'hangar', 'medbay', 'ship_rail', 'quarters', 'bridge'],
-  companionMilestones: {
-    ivna: [
-      '东岬海堤：同类之间的第一句实话，以及一条不替她决定的退路',
-      '台地下的临时口令：她把指挥权交出来一分钟，让薇拉把话说完',
-      '章末：只有她一个人投弃权'
+  "outcomeNodeIds": [
+    "out_ch3_concord",
+    "out_ch3_scarlet",
+    "out_ch3_spire",
+    "out_ch3_neutral"
+  ],
+  "scenes": [
+    "orbit",
+    "planet_approach",
+    "city",
+    "coast",
+    "surface",
+    "landbattle",
+    "seabattle",
+    "hangar",
+    "medbay",
+    "ship_rail",
+    "quarters",
+    "bridge",
+    "quarters_closed",
+    "shot_c3_port_land",
+    "shot_c3_old_face_watches",
+    "shot_c3_plateau_record",
+    "shot_c3_antenna_defense",
+    "shot_c3_empty_beach_intercept",
+    "shot_c3_split_harbor",
+    "shot_c3_dyke_evacuate",
+    "shot_c3_sea_nightowl",
+    "shot_c3_sea_graykite",
+    "shot_c3_sea_both",
+    "shot_v9_ch03_port_pump"
+  ],
+  "companionMilestones": {
+    "ivna": [
+      "东岬海堤：同类之间的第一句实话，以及一条不替她决定的退路",
+      "台地下的临时口令：她把指挥权交出来一分钟，让薇拉把话说完",
+      "章末：只有她一个人投弃权"
     ],
-    doran: [
-      '港区修一台民用泵，顺手替两个矿站留话',
-      '雨棚底下的一句话：名字是别人写的，手艺是自己的',
-      '章末：他把工装收成两包，说一包是给新的地方留的'
+    "doran": [
+      "港区修一台民用泵，顺手替两个矿站留话",
+      "雨棚底下的一句话：名字是别人写的，手艺是自己的",
+      "章末：他把工装收成两包，说一包是给新的地方留的"
     ],
-    nova: [
-      '观测表上第一次出现「不确定，原因是薇拉·厄兰」',
-      '台地基站里把活体读数从清单上划掉',
-      '章末：她自己按下发送键，第一个交出去'
+    "nova": [
+      "观测表上第一次出现「不确定，原因是薇拉·厄兰」",
+      "台地基站里把活体读数从清单上划掉",
+      "章末：她自己按下发送键，第一个交出去"
     ],
-    vera: [
-      '上街买东西：按手册说话，被店主当成怪人',
-      '军需栈房：看着档案照片一句话没说',
-      '台地遮棚下第一次主动提问（问主角要什么）',
-      '对着正式命令说出第一次「我不想」'
+    "vera": [
+      "上街买东西：按手册说话，被店主当成怪人",
+      "军需栈房：看着档案照片一句话没说",
+      "台地遮棚下第一次主动提问（问主角要什么）",
+      "对着正式命令说出第一次「我不想」"
     ]
   },
-  outcomes: {
-    out_ch3_concord: {
-      chapter: 'ch03',
-      title: '章末结果 · 一份调到第二副桌上写的报告',
-      route: 'concord',
-      routeName: '环带联合',
-      summary: '她自己挑了联合：不逃、不躲，要求当面核对档案，并要求把「薇拉·厄兰」这个名字的处置写成她自己签字的附件。',
-      consequences: [
-        '基廷把移交窗口从「下一班交通艇」改成「随船到联合港当面核对」，他的权限没有涨，耐心涨了。',
-        '渡鸦号多了一份编号登记：辅机序列二期 AU-11 仍在编，但档案身份栏被划掉，改成待核。',
-        '死航线第二段锚链解码（锚链钥匙第二段）留在船上的导航核心，副本由你自己保管，没有进任何一边的档案。',
-        '薇拉在报告末尾自己写了一行：本人不同意移交，理由口述。',
-        '渡鸦号按凌晨的窗口回到沧澜轨道，航向联合港外的汇合点；联合的护航艇跟在四十公里外面，不进射界也不离开。'
+  "endings": {},
+  "outcomes": {
+    "out_ch3_concord": {
+      "chapter": "ch03",
+      "title": "章末结果 · 第二副桌上的报告",
+      "route": "concord",
+      "routeName": "环带联合",
+      "summary": "她自己选了联合。当面核对档案，把“薇拉·厄兰”的处置写成附件，签上自己的名字。",
+      "consequences": [
+        "基廷把移交窗口从「下一班交通艇」改成「随船到联合港当面核对」，他的权限没有涨，耐心涨了。",
+        "渡鸦号多了一份编号登记：辅机序列二期 AU-11 仍在编，但档案身份栏被划掉，改成待核。",
+        "死航线第二段锚链解码（锚链钥匙第二段）留在船上的导航核心，副本由你自己保管，没有进任何一边的档案。",
+        "薇拉在报告末尾自己写了一行：本人不同意移交，理由口述。",
+        "渡鸦号按凌晨的窗口回到沧澜轨道，航向联合港外的汇合点；联合的护航艇跟在四十公里外面，不进射界也不离开。"
       ],
-      nextHook: '联合港的档案室会开两次门：一次给基廷，一次给你。',
-      continueHint: '第四章从「她当着编制说不同意、而窗口已经排到联合港」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。',
-      continuesTo: 'ch04'
+      "nextHook": "联合港的档案室会开两次门：一次给基廷，一次给你。",
+      "continueHint": "第四章从「她当着编制说不同意、而窗口已经排到联合港」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。",
+      "continuesTo": "ch04"
     },
-    out_ch3_scarlet: {
-      chapter: 'ch03',
-      title: '章末结果 · 一条不写进任何名单的名字',
-      route: 'scarlet',
-      routeName: '赤垣解放阵线',
-      summary: "她选了赤垣，打算亲自去外环看看矿站怎么过冬；这次的去向由她自己决定。",
-      consequences: [
-        '赤垣在澜港的军需栈房后面给出了一条不写进图的接应线，接头词是一句货物问价。',
-        '死航线第二段锚链解码随她一起走，渡鸦号留下的是一份改写过的通航记录，矿物名对不上但电码对得上。',
-        '铎兰把工具箱第二格腾空了一半，他说那里本来是留给矿站过冬的第三条线的。',
-        '基廷当天晚上就把「辅机序列 AU-11 去向不明」写进了报告——他没有点名渡鸦号，但把日期写得很清楚。',
-        '她自己去外湾把接应线接上了，回来的时候带着手写字条；船按凌晨的窗口回到沧澜轨道，人没有少，夜枭的接口箱也按汛前检修单接回通电。'
+    "out_ch3_scarlet": {
+      "chapter": "ch03",
+      "title": "章末结果 · 不入名单的名字",
+      "route": "scarlet",
+      "routeName": "赤垣解放阵线",
+      "summary": "她选了赤垣，要去外环亲眼看看矿站怎么过冬。这回往哪去，是她自己定的。",
+      "consequences": [
+        "赤垣在澜港的军需栈房后面给出了一条不写进图的接应线，接头词是一句货物问价。",
+        "死航线第二段锚链解码随她一起走，渡鸦号留下的是一份改写过的通航记录，矿物名对不上但电码对得上。",
+        "铎兰把工具箱第二格腾空了一半，他说那里本来是留给矿站过冬的第三条线的。",
+        "基廷当天晚上就把「辅机序列 AU-11 去向不明」写进了报告——他没有点名渡鸦号，但把日期写得很清楚。",
+        "她自己去外湾把接应线接上了，回来的时候带着手写字条；船按凌晨的窗口回到沧澜轨道，人没有少，夜枭的接口箱也按汛前检修单接回通电。"
       ],
-      nextHook: '外环十七个矿站里，有五个会先知道这条路存在；另外十二个要靠别的办法。',
-      continueHint: '第四章从「船上多了一条不写进图的线、人的位置没有变」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。',
-      continuesTo: 'ch04'
+      "nextHook": "外环十七个矿站里，有五个会先知道这条路存在；另外十二个要靠别的办法。",
+      "continueHint": "第四章从「船上多了一条不写进图的线、人的位置没有变」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。",
+      "continuesTo": "ch04"
     },
-    out_ch3_spire: {
-      chapter: 'ch03',
-      title: '章末结果 · 一次自愿的观测',
-      route: 'spire',
-      routeName: '灰塔观测局',
-      summary: '她自己接通了灰塔的观测频道：用被观测三十天换一份能对上编号的档案原件，条款由诺瓦先看一遍。',
-      consequences: [
-        '灰塔的观测窗口先从湳礁台站开始，台站由渡鸦号自己选、自己带人上去验电，观测局的保安只能站在门外。',
-        '维斯特要的活体读数被写在条款第七行；诺瓦在旁边手写批注：可撤回，需本人每十天确认一次。',
-        '死航线第二段锚链解码只交出一半，另一半留在夜枭的存储器里，读取口令在薇拉自己手上。',
-        '基廷发现名单上多了一行观测局编号，他第一次在报告里写了「程序冲突」。',
-        '观测单元装到船上的主桅后面，船按凌晨的窗口回到沧澜轨道；技术员是诺瓦，薇拉留在自己的岗位上。'
+    "out_ch3_spire": {
+      "chapter": "ch03",
+      "title": "章末结果 · 自愿被看",
+      "route": "spire",
+      "routeName": "灰塔观测局",
+      "summary": "她亲自接上灰塔观测频道，用三十天被观测换一份编号对得上的档案原件。条款先让诺瓦逐条看过。",
+      "consequences": [
+        "灰塔的观测窗口先从湳礁台站开始，台站由渡鸦号自己选、自己带人上去验电，观测局的保安只能站在门外。",
+        "维斯特要的活体读数被写在条款第七行；诺瓦在旁边手写批注：可撤回，需本人每十天确认一次。",
+        "死航线第二段锚链解码只交出一半，另一半留在夜枭的存储器里，读取口令在薇拉自己手上。",
+        "基廷发现名单上多了一行观测局编号，他第一次在报告里写了「程序冲突」。",
+        "观测单元装到船上的主桅后面，船按凌晨的窗口回到沧澜轨道；技术员是诺瓦，薇拉留在自己的岗位上。"
       ],
-      nextHook: '观测站的三十天里，维斯特会试着让一段航道再失效一次，好让对照组有第二个样本。',
-      continueHint: '第四章从「船上多了一份三十天的观测条款、观测单元已经装在船上」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。',
-      continuesTo: 'ch04'
+      "nextHook": "观测站的三十天里，维斯特会试着让一段航道再失效一次，好让对照组有第二个样本。",
+      "continueHint": "第四章从「船上多了一份三十天的观测条款、观测单元已经装在船上」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。",
+      "continuesTo": "ch04"
     },
-    out_ch3_neutral: {
-      chapter: 'ch03',
-      title: '章末结果 · 留在船上，谁也不给',
-      route: 'neutral',
-      routeName: '渡鸦号自己',
-      summary: '三边的要求都被压回纸上：她不交出去，也不走出去；船在天气窗口打开以后入轨等下一步，等来的会是别的船。',
-      consequences: [
-        '三份要求都留在舰桥战术台上：基廷的移交单、赤垣的接应线、灰塔的观测登记；每一份都没有签字。',
-        '渡鸦号在风暴过去、跑道重新亮灯以后入轨等待天气窗口；夜枭的接口箱按汛前检修单接回通电，接缝封条完好，签名是薇拉。',
-        '死航线第二段锚链解码进了导航核心，读取需要三把钥匙：你的、诺瓦的、薇拉的。',
-        '船员第一次公开分裂：伊芙娜要求所有人不得私下接任何一边的通讯，铎兰当场说他做不到；两个人后来都没有收回自己那句话。'
+    "out_ch3_neutral": {
+      "chapter": "ch03",
+      "title": "章末结果 · 留在舰上",
+      "route": "neutral",
+      "routeName": "渡鸦号自己",
+      "summary": "三边的要求全压回纸面。她不交出去，也不下船。天气窗口一开，渡鸦号入轨等下一步，等来的只会是别的船。",
+      "consequences": [
+        "三份要求都留在舰桥战术台上：基廷的移交单、赤垣的接应线、灰塔的观测登记；每一份都没有签字。",
+        "渡鸦号在风暴过去、跑道重新亮灯以后入轨等待天气窗口；夜枭的接口箱按汛前检修单接回通电，接缝封条完好，签名是薇拉。",
+        "死航线第二段锚链解码进了导航核心，读取需要三把钥匙：你的、诺瓦的、薇拉的。",
+        "船员第一次公开分裂：伊芙娜要求所有人不得私下接任何一边的通讯，铎兰当场说他做不到；两个人后来都没有收回自己那句话。"
       ],
-      nextHook: '三边都看见了这艘船没有倒向任何一边，所以三边都会再来一次——下一次不会只带纸。',
-      continueHint: '第四章从「三个人同时被要求站队、船员公开分裂且没有和解」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。',
-      continuesTo: 'ch04'
+      "nextHook": "三边都看见了这艘船没有倒向任何一边，所以三边都会再来一次——下一次不会只带纸。",
+      "continueHint": "第四章从「三个人同时被要求站队、船员公开分裂且没有和解」继续：船已经在沧澜轨道上，被三边同时追踪，薇拉在船上。",
+      "continuesTo": "ch04"
     }
   },
-  nodes: {
-    // ══ 第一节拍：沧澜轨道，等指令（orbit / duty，三路分歧的入口） ══════════════
-    c3_01: {
-      id: 'c3_01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '沧澜的轨道上很安静，安静到能听见通风管里那点风。\n'
-        + '主屏上挂着一串排队编号：锚点浮标从北极侧一路亮到赤道，二十一枚，间隔均匀，一批一批地往同一片海面上照。渡鸦号吊在队列末尾，引擎降到最低那档，像一条停在路边等红灯的旧货船。',
-      next: 'c3_01_b'
+  "nodes": {
+    "c3_01": {
+      "id": "c3_01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "沧澜轨道上静得能听见通风管里的风拐弯。\n主屏挂着一列排队号：锚点浮标从北极一路亮到赤道，二十一枚，间隔一样，轮流照同一片海。渡鸦号吊在队尾，引擎压到最低档，活像一辆靠边等灯的老货车，连喇叭都不敢按。",
+      "next": "c3_01_b"
     },
-    c3_01_b: {
-      id: 'c3_01_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "舰桥上的人各站各的位置。伊芙娜在战术台前核对落地许可的编号，诺瓦在观测台前换数据卡，铎兰拿着一份备件单在角落里等着签字。落地窗口还在排队，伊芙娜每核完一个编号，就抬头看一次计时器。",
-      next: 'c3_02'
+    "c3_01_b": {
+      "id": "c3_01_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "舰桥各守各位。伊芙娜在战术台核落地许可编号，每核完一个，抬头扫一眼计时器。诺瓦在观测台换数据卡，两根细辫垂在肩前晃。铎兰捏着备件单缩在角落等签字，单子边角被铜手指捻出了毛。",
+      "next": "c3_02"
     },
-    c3_02: {
-      id: 'c3_02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '死航线那半段数据已经在导航核心外面码好了十二个包裹，摆了一整晚。'
-        + '谁先拿到它们，谁就先拿到那半条路：这个道理，船上四个懂行的人各想了一遍，谁都没先说出口。',
-      next: 'c3_02_b'
+    "c3_02": {
+      "id": "c3_02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "死航线那半段数据在导航核心外码成十二个包裹，放了一整夜。谁先递出去，谁就攥住那半条路。船上四个懂行的都算过这笔账，算盘拨得山响，谁也没先张嘴。",
+      "next": "c3_02_b"
     },
-    c3_02_b: {
-      id: 'c3_02_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '十二个包裹里装的不只是航向。'
-        + '第二座锚点的解码、过点时的母线电压、还有一段三秒钟的静默——那三秒里所有仪器都在工作，只是没有一条记录写进了公文。'
-        + '诺瓦把这三秒单独抄了一份，没有并入任何一份包裹。',
-      next: 'c3_03'
+    "c3_02_b": {
+      "id": "c3_02_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "十二个包裹装的不止航向：第二座锚点解码、过点母线电压，还有三秒钟静默。那三秒所有仪器照常运转，公文里一个字没记。诺瓦把那三秒另抄了一份，压在数据卡夹最底下，没塞进任何包裹。",
+      "next": "c3_03"
     },
-    c3_03: {
-      id: 'c3_03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '「三条线，都挂着。」诺瓦把观测板转过来，'
-        + '「一是联合航道处，要求先把十二个包裹按标准格式上交，落地窗口排在明天十四点十分。二是赤垣的商用频道，用的是矿站的货价表，问我们船上还有多少压舱矿石。三是灰塔的观测登记，只问了一个数字：我们过第二座锚点的时间，精确到秒。」',
-      next: 'c3_04'
+    "c3_03": {
+      "id": "c3_03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“三家都回了。”诺瓦转过观测板，辫梢扫过一摞数据卡，“航道处要十二个包按标准格式交，换明天十四点十分窗口。赤垣拿着矿站货价表，先打听压舱矿石还剩多少。灰塔话最少，只要第二座锚点过点时间，精确到秒。”",
+      "next": "c3_04"
     },
-
-    c3_04: {
-      id: 'c3_04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: "伊芙娜继续核对许可。「航道处给窗口，赤垣在试我们的口风，灰塔想做数据交换。拖到最后，三家都会来催。」她推过航道图，「先定一家。我去回复另外两边，谈崩了再报上去。」",
-      next: 'c3_04_c'
+    "c3_04": {
+      "id": "c3_04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“航道处管窗口，赤垣探口风，灰塔换数据。”伊芙娜把航道图推过来，指尖敲在三条线的岔口，“先挑一家，另两家我来回。别三家都吊着，谈崩了再往上报。”",
+      "next": "c3_04_c"
     },
-
-    c3_04_c: {
-      id: 'c3_04_c',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: "「买菜也得排进日程。」她补了一句，「膳食舱的人连着骂了三天。今天要是不买，船上的菜就只够撑到风暴进湾。」",
-      next: 'c3_05'
+    "c3_04_c": {
+      "id": "c3_04_c",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“顺路把菜买了。”伊芙娜头也不抬，又添一句，“膳食舱骂三天了。今天再空手回船，全船啃罐头啃到风暴进湾。”",
+      "next": "c3_05"
     },
-    c3_05: {
-      id: 'c3_05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'keating',
-      onEnter: [{ type: 'flag', key: 'met_keating', value: true }],
-      text: '基廷从舰桥后侧的走道下来，手里夹着那只灰色文件夹。'
-        + '「补一句。」他说，'
-        + '「安全处的审核没有结束。沧澜是这一带唯一能开门的港口，落地许可由我签。你们想下船买东西、想把灰鸢的挂架换掉，都得先经过那一栏。」',
-      next: 'c3_05_b'
-    },
-    c3_05_b: {
-      id: 'c3_05_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '他把文件夹里的一页抽出来给诺瓦看。'
-        + '「第四栏到最后一栏我都签了，落地许可从十四点开始有效，限六个小时。超过六个小时，港务按滞留处理，滞留是要交钱的——这笔钱不用你们出，也不用我出，它会挂在这艘船的账户上。」',
-      next: 'c3_06'
-    },
-    c3_06: {
-      id: 'c3_06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'keating',
-      text: "「另外一句，只说一次。」他翻开文件夹第一页，又合上。「这艘船上有一份人事记录需要核对。这次先核对文字记录。核对结果和人员处置分开办。」",
-      next: 'c3_07'
-    },
-    c3_07: {
-      id: 'c3_07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '他说完就去核对接舷码头的水文数据，把一个后脑勺留给你们。'
-        + '伊芙娜在战术台底下按了两个键，舰桥的记录灯灭掉一颗。',
-      next: 'c3_07_b'
-    },
-    c3_07_b: {
-      id: 'c3_07_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "你走到战术台前，把三条线重新拉了一遍。航道处那条是直的：交东西，换窗口，没有别的。赤垣那条绕：用货价表上的词回话，等于承认看得懂。灰塔那条最短：给一个数字，换一个数字。三条线并排亮在屏幕上，回复栏都还空着。",
-      next: 'c3_choice_city'
-    },
-    c3_choice_city: {
-      id: 'c3_choice_city',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '三条线上的光点还在闪。落地窗口只有三个，过了就要等沧澜的天气带过去。',
-      choices: [
+    "c3_05": {
+      "id": "c3_05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "keating",
+      "onEnter": [
         {
-          id: 'c3_orb_full',
-          label: '按标准流程上交：十二个包裹全给航道处，落地走明天十四点十分那个窗口。',
-          next: 'c3_or1_a1',
-          reaction: '伊芙娜把标准格式的移交单调出来，一份一份地对编号。基廷在旁边站着看完了全部十二个，中途没有说一句话。',
-          effects: [
-            { type: 'flag', key: 'c3_orb_full', value: true },
-            { type: 'standing', who: 'concord', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_orb_first',
-          label: '先落下去再算账：让诺瓦用清单格式回执，把落地窗口往前压。',
-          next: 'c3_or1_b1',
-          reaction: '诺瓦在回执末尾加了一行技术备注，把「已收到」写成「已收到，内容待核」。她说这一行能拖住联合的盖章，拖到船落地为止。',
-          effects: [
-            { type: 'flag', key: 'c3_orb_first', value: true },
-            { type: 'trust', who: 'nova', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_orb_clock',
-          label: '把过点时间卖给灰塔，换一个能自己挑的落地窗口和一份对时文件。',
-          next: 'c3_or1_c1',
-          reaction: '灰塔的回执来得比谁都快：一串校验码、一个落地窗口，还有一纸对时文件，签发单位写着观测局第三观测组。伊芙娜读完把文件按在台面上，说这份东西以后要贴起来。',
-          effects: [
-            { type: 'flag', key: 'c3_orb_clock', value: true },
-            { type: 'standing', who: 'spire', amount: 1 },
-            { type: 'standing', who: 'concord', amount: -1 }
-          ]
+          "type": "flag",
+          "key": "met_keating",
+          "value": true
         }
-      ]
-    },
-    c3_or1_a1: {
-      id: 'c3_or1_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '十二个包裹一个不落地过了一遍校验，航道处的回执在第四十分钟进来，落地窗口给到第二天十四点十分，锁不上也不放。'
-        + '基廷在自己那一栏签了字，签完把笔插回口袋，像是要证明这支笔只有他能收。',
-      next: 'c3_or1_a2'
-    },
-    c3_or1_a2: {
-      id: 'c3_or1_a2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '「规矩走完了。」伊芙娜把移交单副本夹进舰桥夹板，'
-        + '「你按规矩走，我就按规矩替你顶。下次想抄近路，先告诉我一声——我不拦，但我要站在旁边看。」',
-      next: 'c3_or1_end'
-    },
-    c3_or1_end: {
-      id: 'c3_or1_end',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '离窗口开放还有三十多个小时。'
-        + '船上把这两天切成值班段：机库做汛前检修，仓库把要带下船的空罐和工具清点一遍，舰桥每四个小时记一次轨道。',
-      next: 'c3_dt01'
-    },
-    c3_or1_b1: {
-      id: 'c3_or1_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: "诺瓦把回执发出去，顺手把发送时间往后调了六分钟。「接口允许调整发送时间，六分钟在裕度以内。」她把观测板扣在胸前，「落地窗口我压到十五点十分，港区的排班表上正好空一格。空的那一格本来给一艘运水产的船，那艘船昨天翻在浅滩上了。」",
-      next: 'c3_or1_b2'
-    },
-    c3_or1_b2: {
-      id: 'c3_or1_b2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: "「十五点十分。」伊芙娜看了一眼主屏，「你比标准窗口早了一个小时，代价是那艘翻掉的船的名字以后会挂在这张表上。」她顿了顿，「把那艘船的名字保留下来，以后查得到这个窗口原本给了谁。落地以后把排班表复印一份贴膳食舱门口。」",
-      next: 'c3_or1_b3'
-    },
-    c3_or1_b3: {
-      id: 'c3_or1_b3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '落地窗口提前到十五点十分。省下来的一个小时记在排班表上，也记在那艘翻掉的船的编号旁边。',
-      next: 'c3_dt01'
-    },
-    c3_or1_c1: {
-      id: 'c3_or1_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vester',
-      text: '灰塔的频道接得很稳，背景里是设备和风扇的声音。'
-        + '「过点时间收到。」那个人说话不快，'
-        + '「你们在死航线上没有按任何一份预测飞，这很好。落地窗口我给你改到十三点四十分，另外给你们一份对时文件——你们会用到，因为你们接下来会想核对一些发生过的时刻。」',
-      next: 'c3_or1_c2'
-    },
-    c3_or1_c2: {
-      id: 'c3_or1_c2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vester',
-      text: '「顺便说一句。」他补道，'
-        + '「观测局的登记不等于保护，也不等于收留。我们只做记录，记录不会替你爱人，也不会替你抓人。要这点，你找别人。」',
-      next: 'c3_or1_c3'
-    },
-    c3_or1_c3: {
-      id: 'c3_or1_c3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "频段断掉，指挥台上多了一纸对时文件。诺瓦把文件读了两遍，逐项核对时刻，附件里也只有对时记录。基廷在舰桥后侧看完了全程，没有当场发作，只是把文件夹的搭扣按响了两次。",
-      next: 'c3_or1_c4'
-    },
-    c3_or1_c4: {
-      id: 'c3_or1_c4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '「你换了半个小时，还多了一条观测局的记录。」伊芙娜说，'
-        + '「这笔买卖我不反对，前提是你记得买家是谁。」',
-      next: 'c3_dt01'
-    },
-
-
-
-
-    // ══ 插曲：起飞前的一顿普通饭与等指令的收尾（ship_rail / off_duty） ═══════
-    c3_dt01: {
-      id: 'c3_dt01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '离下港还有十几个小时，伊芙娜把舰桥上的人分了班。'
-        + '第一班去食堂，第二班在观察廊等指令，任务是把发下来的那几箱补给吃一部分——膳食舱的说法是「新菜进船之前先把旧的清出地方」。',
-      next: 'c3_dt02'
-    },
-    c3_dt02: {
-      id: 'c3_dt02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: "观察廊是封闭的加压舱廊，一整排落地舷窗，窗面有细密划痕和一层薄霜，靠窗摆着几节长椅和一张积着薄灰的观察记录台。渡鸦号在这里是侧着身子的，舷窗外能看到沧澜的弧线和那颗苍白的卫星，卫星在窗框里走得很慢。",
-      next: 'c3_dt03'
-    },
-    c3_dt03: {
-      id: 'c3_dt03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'doran',
-      text: "铎兰拎着一个加热袋进来，袋子里是清出来的旧罐头、两包没泡开的干粮和一壶热水。「先分一下，每样都有。」他把东西摊在长椅上，「存粮吃到这一顿，落地以后得多买点菜。我想吃点带叶子的了。」",
-      next: 'c3_dt04'
-    },
-    c3_dt04: {
-      id: 'c3_dt04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'nova',
-      text: "诺瓦先挑了一罐，用勺子敲了敲罐底，听声音判断里面还有多少。「这个牌子换了配方。」她说，「上一次是三年前，那次太咸。你们谁记得上一次吃过什么？」铎兰想了一会儿，说好像也是咸的。诺瓦点点头，把罐子递给他。",
-      next: 'c3_dt05'
-    },
-    c3_dt05: {
-      id: 'c3_dt05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '加热袋的水汽在舷窗上结了一层白。'
-        + '薇拉坐在最靠里那节长椅上，把干粮掰成小块泡在热水里，按分钟数着。'
-        + '数到第四分钟，她用勺子舀起来尝了一口，皱着眉把勺子放回去，又等了半分钟。',
-      next: 'c3_dt06'
-    },
-    c3_dt06: {
-      id: 'c3_dt06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'doran',
-      text: "「光等着泡开可得等到换班。」铎兰说，「拿盖子压碎，泡得快。」他伸手把她的杯子按住，隔着杯盖压了两下。薇拉再尝的时候没有皱眉，她把杯子端在手里，看了两眼杯壁，像是在核对一个参数。",
-      next: 'c3_dt07'
-    },
-    c3_dt07: {
-      id: 'c3_dt07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「压两下。」她说，'
-        + '「这样快。」她说，「手册上没写。」'
-        + '她把杯盖压回去，又压了一下，动作比刚才熟练。',
-      next: 'c3_dt08'
-    },
-    c3_dt08: {
-      id: 'c3_dt08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '吃完以后，诺瓦把空罐按大小叠成一摞，铎兰把长椅上的水渍擦干一半就走了，剩下的那一半留在窗台上，慢慢渗成一小片深色。'
-        + '舷窗外的沧澜转过去一格，卫星从窗框里消失，又从另一头出来。',
-      next: 'c3_dt09'
-    },
-    c3_dt09: {
-      id: 'c3_dt09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '薇拉把杯子放回长椅上，从背心口袋里摸出一卷白胶布，把右手中指上松掉的一圈重新缠好。'
-        + '缠完她把胶布卷收起来，两只手放在膝盖上，看着窗外。'
-        + '她没有说话，也没有要走，就是坐在那里，看行星慢慢转。',
-      next: 'c3_dt10'
-    },
-    c3_dt10: {
-      id: 'c3_dt10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '廊子里只剩两个人。'
-        + '舷窗下面那排加强肋把舱灯的光切成一段一段，落在她过大的灰蓝背心上，胸口那条旧姓名条已经洗得看不清字了。',
-      next: 'c3_dt11'
-    },
-    c3_dt11: {
-      id: 'c3_dt11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「这条廊子的椅子，第三节最平。」她说，'
-        + '「第四节有一个翘起来的钉子，坐下去会硌。我是昨天试出来的。你以后要是来，坐第三节。」',
-      next: 'c3_dt12'
-    },
-    c3_dt12: {
-      id: 'c3_dt12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '你说好。'
-        + '舱廊里安静了一会儿，只有通风管的风声和很远的地方传来的、水在管子里流动的声音。'
-        + '她把脚往前挪了半寸，让鞋跟踩在长椅下面那根横杆上，姿势看起来比站着的时候松了一点。',
-      next: 'c3_rl01'
-    },
-    c3_rl01: {
-      id: 'c3_rl01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '交班前最后一件事是把要带下船的东西点一遍：空保温壶两个、购物清单一张、修泵的工具包一个、灰鸢的备用销子四个。'
-        + '伊芙娜在单子上逐个打勾，打到销子那一行停了一下，问备用件是不是从机库领的。铎兰说是，单子他签的。',
-      next: 'c3_rl02'
-    },
-    c3_rl02: {
-      id: 'c3_rl02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉把自己那只杯子放进柜子，摆正，杯口朝上。'
-        + '「下船以后有三件事我要说清楚。」她把手放在柜门上，'
-        + '「第一，买菜的钱是公账，我把收据留着。第二，如果要跟店主说话，我先问一句再开口。第三，今天不在走廊里分白胶布——上个月分掉了小半卷。」',
-      next: 'c3_rl03'
-    },
-    c3_rl03: {
-      id: 'c3_rl03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'nova',
-      text: "「胶布的事你记这么清。」诺瓦把观测板收进袋子里，「那一卷算铎兰送的。你记进公账，回头他又得翻工具箱找领用单。」",
-      next: 'c3_rl04'
-    },
-    c3_rl04: {
-      id: 'c3_rl04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「那我改成：那一卷是他给的。」薇拉说，'
-        + '「这一条我记在私人那一页。」'
-        + '她把小本子翻到后半页，写了两行，写完把本子合上，塞回背心内袋，和内袋里那叠纸放在一起。',
-      next: 'c3_rl05'
-    },
-    c3_rl05: {
-      id: 'c3_rl05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '廊里的灯按班次调暗了一档。'
-        + '铎兰把空罐拎走，边走边敲，敲到第三下被伊芙娜从走道那头看了一眼，就停了。'
-        + '舷窗外那颗苍白卫星正好转到窗框中间，停了两秒，又滑出去。',
-      next: 'c3_rl06'
-    },
-    c3_rl06: {
-      id: 'c3_rl06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'ship_rail',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: "轮换表走了一整轮，舷窗外的沧澜从夜面转到晨昏线，又从晨昏线转到受光的一面。十二个小时里，大家按班次吃饭、换岗，等待港务通知。按港务给的时刻，窗口还要等半天。",
-      next: 'c3_ap01'
-    },
-
-    // ══ 第二节拍：第一眼沧澜（planet_approach / duty） ══════════════════════════
-    c3_ap01: {
-      id: 'c3_ap01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '主屏上的沧澜是一颗蓝色的球，蓝色被云带切成几段，露出来的陆地全是硬的：岩脊、断口、浅色的岩台，没有一大片平整的地方。'
-        + '晨昏线从画面左下斜着切过去，一半城市还在亮灯。',
-      next: 'c3_ap01_b'
-    },
-    c3_ap01_b: {
-      id: 'c3_ap01_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '大气的边缘在屏幕外侧亮成一条细线。'
-        + '穿过第一条云带的时候，船身开始轻轻抖，抖得很匀，像有人在下面用手指敲桌沿。'
-        + '再往下，海面出现了：一大片深蓝，中间嵌着几块浅色，是珊瑚礁还是浅滩，从轨道上分不出来。',
-      next: 'c3_ap02'
-    },
-    c3_ap02: {
-      id: 'c3_ap02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "画面右上角，素月缓缓移过云层，苍白表面上散着大小环形山。沧澜只有这一颗卫星。航道图叠上屏幕时，几条人工航路绕过它，在行星前方交汇。",
-      next: 'c3_ap03'
-    },
-    c3_ap03: {
-      id: 'c3_ap03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: "「卫星，素月；单星系统，无行星环。磁场正常。」诺瓦报完轨道数据，切到登陆说明，「大气能呼吸，气压比舰内高一档。海浪很重，出海全员穿救生背心，互相检查扣带。」",
-      next: 'c3_ap04'
-    },
-    c3_ap04: {
-      id: 'c3_ap04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '澜港的轮廓从云缝里露出来，贴在海岸线上，长条形，一头是深水泊位，一头是礁石。'
-        + '空港在城北，一条着陆带被海水围着，两侧全是低矮的厂房和临海的养殖槽。',
-      next: 'c3_ap04_b'
-    },
-    c3_ap04_b: {
-      id: 'c3_ap04_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '「重力一点零五个标准。」诺瓦报了最后一个数字，'
-        + '「比船上重四分之一。落地以后别学铎兰那样直接从舱门跳下来，跳下来膝盖要疼三天——他自己试过。」',
-      next: 'c3_ap05'
-    },
-    c3_ap05: {
-      id: 'c3_ap05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉站在主屏侧后方，位置和昨天一样，离舷窗三步，离战术台四步。'
-        + '「进港检查清单十一项。」她报完，停了一下，'
-        + '「其中第七项要求机组在下船前确认外骨骼无外部损伤。灰鸢左肩挂架在死航线上裂过一道，我没有补报。」',
-      next: 'c3_ap06'
-    },
-    c3_ap06: {
-      id: 'c3_ap06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'player',
-      text: "「现在补。落地之前把它写进清单，原因栏写挂载应力，附上刚才的测量值。」",
-      next: 'c3_ap07'
-    },
-    c3_ap07: {
-      id: 'c3_ap07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'warm',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '「收到。」她翻到清单第七项，把两行字写进去，落笔很慢，像在数笔画。'
-        + '写完把笔别回胸前口袋，又说了一句：'
-        + '「两行都写进去了，理由栏写挂载应力。」',
-      next: 'c3_ap07_b'
-    },
-    c3_ap07_b: {
-      id: 'c3_ap07_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'system',
-      text: '港务频道：渡鸦号，着陆带二，进港航线已清空，地面风速七级，阵风十一级，横风上限八级，允许进近。'
-        + '频道停了一拍，又补上：泊位在东侧第三排，机库里有两台备用吊车，用不用你们自己定。',
-      next: 'c3_ap08'
-    },
-    c3_ap08: {
-      id: 'c3_ap08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '着陆带从上往下压过来，先是白色的浪线，再是礁石上那层被潮水泡久的黑，最后是混凝土上一排排褪色的框。'
-        + '起落架接地的时候船身往下一沉，舷窗外掠过一大片溅起来的浅水；这里的重力比船上重，你扶着战术台站直的时候，膝盖比平时更花力气。',
-      next: 'c3_ap08_b'
-    },
-    c3_ap08_b: {
-      id: 'c3_ap08_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'planet_approach',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '港务的引导车从着陆带旁边开过来，车顶的灯一闪一闪。'
-        + '牵引杆接上以后，整艘船被慢慢拖着走过一段水泥地，停在一排低矮的机库之间。'
-        + '舷窗外面能看见栈桥上晒着的渔网，和几个边跑边回头的小孩。',
-      next: 'c3_cy00'
-    },
-    c3_cy00: {
-      id: 'c3_cy00',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '接舷手续办完，卸货单签完，天已经往黄昏那边偏了。'
-        + '街灯还没亮，店里的灯先亮了；雨停在两个小时以前，檐口的水还在往下滴。'
-        + '伊芙娜把三小时地面时间写进排班表：补给、修件、吃饭，各自记在自己的清单上。',
-      next: 'c3_cy01'
-    },
-
-    // ══ 第三节拍：港区上街买东西（city / off_duty） ═════════════════════════════
-    c3_cy01: {
-      id: 'c3_cy01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '港区的街是湿的，雨刚停没多久。低层房子的外墙上挂着成排的管线，屋檐下晾着没有被收走的衣服，水一滴一滴地打在装卸轨上。'
-        + '渡鸦号的人被放了三个小时的地面时间。',
-      next: 'c3_cy01_b'
-    },
-    c3_cy01_b: {
-      id: 'c3_cy01_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '街上有正常的动静：装卸轨上的空车一节一节地滑过去，卖热食的小车在路口停着，锅盖一掀，白气糊住半张招牌。'
-        + '小孩蹲在水沟边低头看什么，看完就走了。'
-        + '这里跟霜环外环不一样，也跟船上不一样——这里的日子看起来是有人一直过下去的。',
-      next: 'c3_cy02'
-    },
-    c3_cy02: {
-      id: 'c3_cy02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'doran',
-      text: '铎兰把一张单子拍在你手里，单子背面还沾着铜臂蹭出来的油。'
-        + '「两件事。第一，十八号栈房后面那台民用泵，昨天烧了一个线圈，我答应人家今晚之前让它喝水。第二，」他把那页翻过来，'
-        + '「这上面是菜。别笑，船上的菜比零件重要，膳食舱那几位已经连着骂了三天罐头。」',
-      next: 'c3_cy03'
-    },
-    c3_cy03: {
-      id: 'c3_cy03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '薇拉跟在你右侧半步，背着那只过大的灰蓝救生背心，背心上原来那位主人的旧姓名条还贴在胸口。'
-        + '她的手指在袖口里蜷着，白胶布裹到第二个指节。她看街的方式和看仪表差不多：先看边缘，再看中间，最后才看人。',
-      next: 'c3_cy03_b'
-    },
-    c3_cy03_b: {
-      id: 'c3_cy03_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '买菜的清单是三行手写字，中间那行被人用红笔圈过：鱼干不要最便宜的。'
-        + '下面的落款写着膳食舱值班员的名字，名字后面还画了一只很小的锅。',
-      next: 'c3_cy04'
-    },
-    c3_cy04: {
-      id: 'c3_cy04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「清单上第一项：买四公斤鲜菜、两公斤鱼干、十二个鸡蛋。」她把纸念得很平，像在报参数，'
-        + '「第二项：问店主能不能按周结账。第三项：如果对方拒绝，不重复询问。这一条是我们那边写的，所以我照做。」',
-      next: 'c3_cy05'
-    },
-    c3_cy05: {
-      id: 'c3_cy05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '街口第一家杂货铺门口挂着塑料帘子，帘子上印着一条洗得发白的鱼。'
-        + '店里的灯亮着，柜台上摆着玻璃罐，一个五十来岁的女人正拿抹布擦秤盘，膝盖下面趴着一只上了年纪的狗。',
-      next: 'c3_cy05_b'
-    },
-    c3_cy05_b: {
-      id: 'c3_cy05_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '柜台上的玻璃罐里装着腌菜和干货，罐口的封纸上盖着日期。'
-        + '墙上挂着一块木牌，木牌上写着今天的价钱，三行字里有一行被划掉重写过。'
-        + '门外，装卸轨上的一节空车滑过去，挂着的小铃铛响了一路。',
-      next: 'c3_cy06'
-    },
-    c3_cy06: {
-      id: 'c3_cy06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉在柜台前站定，两只脚跟并齐，背挺得很直。'
-        + '「您好。第三小队 2 号机代表渡鸦号提出采购申请：鲜菜四公斤、鱼干两公斤、鸡蛋十二个。请求按周结账。若贵方不同意，我方不再重复申请。」'
-        + '她说完就把清单递出去，像递一份正式的表格。',
-      next: 'c3_cy07'
-    },
-    c3_cy07: {
-      id: 'c3_cy07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '抹布停在秤盘上。女店主抬眼看了看她，又看了看你，眉毛慢慢抬起来。'
-        + '趴在地上的狗抬起头，很配合地叫了一声，又趴回去。'
-        + '柜台上那台老式台秤的指针晃了两下，停在零上。',
-      next: 'c3_cy08'
-    },
-    c3_cy08: {
-      id: 'c3_cy08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉没有等到回答，按第三条把清单收了回来，动作标准得像完成了一次交接。'
-        + '「我方不再重复申请。」她重复了一遍，声音比刚才小半格，然后把手垂回身侧，等你的下一步。',
-      next: 'c3_choice_market'
-    },
-    c3_choice_market: {
-      id: 'c3_choice_market',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '女人把抹布往肩上一搭，看看薇拉，又看看你，等着谁先说话。',
-      choices: [
-        {
-          id: 'c3_mk_rescue',
-          label: '接话救场：你按这条街的方式把事情说圆，说船上的小妹今天第一次上街。',
-          next: 'c3_cy_a1',
-          reaction: '女人笑出了声，笑到一半自己咳了一下，转手就往秤上抓菜。她说第一次上街的都这样，她第一次出门买菜的时候把整条街的价钱问了三遍。',
-          effects: [
-            { type: 'flag', key: 'c3_mk_rescue', value: true },
-            { type: 'trust', who: 'vera', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_mk_hold',
-          label: '放手让她自己收尾：站到一边，让她按自己的方式谈完这笔账。',
-          next: 'c3_cy_b1',
-          reaction: '薇拉看了你一眼，重新把清单摊开。这一次她没有抬头念，而是照着女人的问话一条一条答，答得很慢，但没有再提第三条。',
-          effects: [
-            { type: 'flag', key: 'c3_mk_hold', value: true },
-            { type: 'trust', who: 'vera', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_mk_leave',
-          label: '换一家。你把清单折起来，向店主点头，带她走出帘子。',
-          next: 'c3_cy_c1',
-          reaction: '薇拉跟着你出去，在帘子外站定，说这条街的第二家铺子距离一百二十米，走过去要两分钟。她的记录没有错，只是那条记录里没有第二种问法的位置。',
-          effects: [
-            { type: 'flag', key: 'c3_mk_leave', value: true }
-          ]
-        }
-      ]
-    },
-    c3_cy_a1: {
-      id: 'c3_cy_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '女人一边抓菜一边问：哪条船下来的，待多久，鸡蛋要不要挑大的。'
-        + '你答一句，她接一句，秤盘上的菜越堆越高，最后她多塞了两把晒干的辣椒，说这个你们船上没有，拿去试试。',
-      next: 'c3_cy_a2'
-    },
-    c3_cy_a2: {
-      id: 'c3_cy_a2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉站在旁边看着秤，等到结账的时候主动伸手把两个袋子接过去。'
-        + '「多少钱。」她问完自己愣了一下，又补上两个字：'
-        + '「刚才。」'
-        + '她把这三个字说得像是把卡住的开关按了下去。',
-      next: 'c3_cy_a3'
-    },
-    c3_cy_a3: {
-      id: 'c3_cy_a3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '出了帘子，她走在街沿内侧，一直没说话。走到第二个路口，她开口：'
-        + '「我有一件事不明白。」'
-        + '她把袋子换到另一只手，'
-        + '「她刚才多给的两把辣椒，不在清单上。我们没有单据可以报，也没有对应的编号。这种多出来的东西，应该记在哪里。」',
-      next: 'c3_cy_a4'
-    },
-    c3_cy_a4: {
-      id: 'c3_cy_a4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'doran',
-      text: '铎兰从栈房那头过来，正好听见最后一句，抬手就要去拎袋子。'
-        + '「记我账上。」他说，'
-        + '「这家老板娘叫雷姐，她男人十六年前开船跑外环，回来的次数比汛期还少。你以后再来，就说船上下来的，她给你多塞的东西比今天多。」',
-      next: 'c3_cy_a5'
-    },
-    c3_cy_a5: {
-      id: 'c3_cy_a5',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「记下来了。」她说，'
-        + '「雷姐，多塞的东西不用报。」'
-        + '她顿了一下，又自己加了半句：'
-        + '「下次我来的时候带空的袋子。」',
-      next: 'c3_cy_a6'
-    },
-    c3_cy_a6: {
-      id: 'c3_cy_a6',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '三个袋子，一个你拎着，两个在她手上。街灯从湿漉漉的路面亮起来，把一长串影子拉在装卸轨上晃。',
-      next: 'c3_cy_a6_b'
-    },
-    c3_cy_a6_b: {
-      id: 'c3_cy_a6_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '有人在街对面的窗口收衣服，收完顺手把窗子关上。'
-        + '雷姐把门口的塑料帘子拉下来一半，狗从帘子底下钻出来，跟了你们三步，又自己回去了。',
-      next: 'c3_cy_b6_b'
-    },
-    c3_cy_b1: {
-      id: 'c3_cy_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '女人问她要几条鱼干，她答四条；问她鸡蛋要不要挑，她答不挑，按价。问到第三遍，女人把秤盘一推，'
-        + '「你这孩子，问一句答一句，是机器啊？」',
-      next: 'c3_cy_b2'
-    },
-    c3_cy_b2: {
-      id: 'c3_cy_b2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: "薇拉停了半秒。「不是。」她说，「抱歉。我头一次自己买鱼干。讲价一般从多少开始合适？」她把清单举起来，像是要把这句话补上一个依据，举到一半又放下去。",
-      next: 'c3_cy_b3'
-    },
-    c3_cy_b3: {
-      id: 'c3_cy_b3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: "女人看了她一会儿，把秤盘上的鱼干重新数了一遍，多给了一条。「下次想买多少，直接跟我说。」她说，「带钱来就行。」她把袋口扎紧，往柜台边一推：“拎这里，底下沾了水。”",
-      next: 'c3_cy_b4'
-    },
-    c3_cy_b4: {
-      id: 'c3_cy_b4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '出门以后，薇拉把多出来的那条鱼干翻过来看了看，标签上写着这家店的地址和一个手写的日期。'
-        + '「她多给了一条。」她说，'
-        + '「我不知道为什么。但我记下来了——我以为她会因为第三条把我赶出去。」',
-      next: 'c3_cy_b5'
-    },
-    c3_cy_b5: {
-      id: 'c3_cy_b5',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'player',
-      text: '「她不赶你，是因为你没有跟她绕。」你说，'
-        + '「这条街上的人不喜欢绕。」',
-      next: 'c3_cy_b6'
-    },
-    c3_cy_b6: {
-      id: 'c3_cy_b6',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '鱼干在纸袋里戳出两个尖角，往你手心上蹭。你们往回走的时候，薇拉的步子和来的时候不一样了——她在数店铺，数到第七家的时候自己停下来了。',
-      next: 'c3_cy_c4_b'
-    },
-    c3_cy_b6_b: {
-      id: 'c3_cy_b6_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '走到第二个路口，她把清单翻过来，在最下面自己添了一行：'
-        + '下次带空袋子。'
-        + '添完她把清单折起来，折痕对得很齐。',
-      next: 'c3_cy09'
-    },
-    c3_cy_c1: {
-      id: 'c3_cy_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '第二家铺子的门口堆着空桶，柜台后面的男人正往一个旧线圈上缠胶布。'
-        + '你没提清单，先说自己是来找泵的——那男人立刻把手上的活儿停了半拍，问你们船上有没有会看电容的。',
-      next: 'c3_cy_c2'
-    },
-    c3_cy_c2: {
-      id: 'c3_cy_c2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉把两只袋子放在门外，进去帮他把线圈翻了个面。她没有解释自己会什么，只报了一句：'
-        + '「线头烧在第三圈，绕回来的时候要换向。」'
-        + '那男人看了她三秒，把改锥递了过去。',
-      next: 'c3_cy_c3'
-    },
-    c3_cy_c3: {
-      id: 'c3_cy_c3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '线圈绕完，薇拉把手在裤子上擦干，回头找你。'
-        + '「菜他按平时的价钱卖，比隔壁便宜。」她顿了顿，'
-        + '「我用了工作里的做法。下一次我想先问一句，再动手。」',
-      next: 'c3_cy_c4'
-    },
-    c3_cy_c4: {
-      id: 'c3_cy_c4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '她把袋子分开：菜她拎，鱼干你拎，鸡蛋在她怀里兜着，走路的时候两只胳膊收得很紧。',
-      next: 'c3_cy_c4_b'
-    },
-    c3_cy_c4_b: {
-      id: 'c3_cy_c4_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '第二家铺子门口的空桶里积了半桶雨水，水面上浮着一只塑料盖。'
-        + '你们走过的时候，那个男人在后面喊了一声，说下午要是还下雨，让他们把桶收进屋。',
-      next: 'c3_cy09'
-    },
-
-    c3_cy09: {
-      id: 'c3_cy09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'doran',
-      text: '「这台泵是从北边矿站退下来的，退役单还没销。」他把旧线圈挑出来给你看，铜线上烧穿的洞比指甲盖大，'
-        + '「矿站那边压着两台新泵，报关单卡在联合的物资处。澜港这户人家急着用水，就先把旧的买回来用。你说这算什么账。」',
-      next: 'c3_cy10'
-    },
-    c3_cy10: {
-      id: 'c3_cy10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '薇拉蹲下来，把那台泵的铭牌和旧线圈的编号抄进自己的小本子。'
-        + '她没有提问，抄完以后把本子翻给你看了一眼：两个编号，一个是泵的，一个是矿站退役单上的。两个号差一位数。',
-      next: 'c3_cy11'
-    },
-    c3_cy11: {
-      id: 'c3_cy11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'doran',
-      text: '铎兰把新绕好的线圈装回去，通电，泵吭哧了两声，把水打上来。'
-        + '他甩了甩铜手指上的水，'
-        + '「行了。栈房的人要是问是谁修的，你就说机库那个姓阿吉斯的。」'
-        + '他压低声音补了一句：'
-        + '「顺带替我留个话，一〇七和一一二两台泵的报关卡住了，让能说话的人去说。」',
-      next: 'c3_cy12'
-    },
-    c3_cy12: {
-      id: 'c3_cy12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "「留话的对象是谁。」薇拉问。铎兰没有立刻答，先把工具一件一件收回包里，收完了才说：「这条街上会接话的人。话留在栈房，他们会沿自己的线传出去。」",
-      next: 'c3_cy13_b'
-    },
-
-
-    // ══ 第四节拍：找到真正的薇拉·厄兰的旧同伴（city / duty） ═══════════════════
-    c3_cy14: {
-      id: 'c3_cy14',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '港区民政所开在码头后面的老楼里，门口挂着褪色的牌子，牌子上写着户籍、婚姻、死亡登记三个窗口。'
-        + '第三个窗口今天只开半天，窗台上的号牌排到了四十一，现叫到九。',
-      next: 'c3_cy15'
-    },
-    c3_cy13_b: {
-      id: 'c3_cy13_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '「调档的手续我先问一遍。」诺瓦把观测板翻开，'
-        + '「民政所的旧档分三档：公开的，凭船号就能看；限船级的，要船长签字；封存的，要安全处的批条。」'
-        + '她停了一下，'
-        + '「六年前那次失踪的卷宗归在第二档。也就是说，我们这边签个字就能看。」',
-      next: 'c3_cy14'
-    },
-    c3_cy15: {
-      id: 'c3_cy15',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '诺瓦在楼梯口等你们，观测板夹在腋下。'
-        + '「我提前查了。」她说，'
-        + '「六年前霜环外环那次失踪，报到这里备案的有十一条。其中一条，姓名栏写着薇拉·厄兰，年龄二十四，职务是码头军需栈房的资料员。」',
-      next: 'c3_cy16'
-    },
-    c3_cy16: {
-      id: 'c3_cy16',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'nova',
-      text: "「查一〇七号矿站那份报关单时翻到的。」诺瓦扣上观测板，「检索来源我会照实写，免得他们以为我另外开了她的调查。」",
-      next: 'c3_cy17'
-    },
-    c3_cy17: {
-      id: 'c3_cy17',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '军需栈房在港区最里面，一扇铁门，一只猫，一排挂在外墙上的旧缆绳。'
-        + '看门的人姓石，六十出头，左手少了半根小指。你们进去的时候他正在把一卷缆绳按号分成三堆，分得很慢，但没有一根是错的。',
-      next: 'c3_cy18'
-    },
-    c3_cy18: {
-      id: 'c3_cy18',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "石师傅抬眼看了看薇拉，手里那根正拆股的缆绳停了一下。待他低下头，拇指又沿着原来的绳股慢慢分开。",
-      next: 'c3_cy19'
-    },
-    c3_cy19: {
-      id: 'c3_cy19',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '「军需栈房六年前归外环管。」他说，声音干，'
-        + '「你们要查的是哪一条。」'
-        + '他把缆绳放下，两只手垂在身侧，右手的小指在裤缝上按住了一个位置，像按住一张纸。',
-      next: 'c3_choice_veteran'
-    },
-    c3_choice_veteran: {
-      id: 'c3_choice_veteran',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '栈房的铁门半开着，外面的雨打在缆绳上，一线一线往下淌。薇拉站在你左后方，手在袖口里。',
-      choices: [
-        {
-          id: 'c3_vt_front',
-          label: '正面说明来意：把薇拉的名字、编号和那份旧机组名单都摆到桌上。',
-          next: 'c3_cy_d1',
-          reaction: '你说完，石师傅看了薇拉很久。他没有问她是谁，只问了一句：这姑娘自己知道多少。',
-          effects: [
-            { type: 'flag', key: 'c3_vt_front', value: true },
-            { type: 'trust', who: 'vera', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_vt_ask',
-          label: '先说报关单：用两台泵的单号开口，让他自己决定要不要谈到人。',
-          next: 'c3_cy_e1',
-          reaction: '石师傅把缆绳重新分成三堆，分完第一堆的时候才开口：单号他能查，人名他也能查，前一个不用问安全处，后一个要。',
-          effects: [
-            { type: 'flag', key: 'c3_vt_ask', value: true },
-            { type: 'standing', who: 'scarlet', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_vt_step',
-          label: '让她自己问。你退到门口，把这一刻交给她。',
-          next: 'c3_cy_f1',
-          reaction: "薇拉往前走了半步，站到缆绳堆前面。她看着石师傅，三秒后才开口。你站在她身侧，等她把话说完。",
-          effects: [
-            { type: 'flag', key: 'c3_vt_step', value: true },
-            { type: 'trust', who: 'vera', amount: 2 }
-          ]
-        }
-      ]
-    },
-    c3_cy_d1: {
-      id: 'c3_cy_d1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '你把名字说了出来：薇拉·厄兰，编号 AU-11。'
-        + '说完你才发现，栈房里安静得能听见外面的雨从缆绳上滴到水泥地的声音。',
-      next: 'c3_cy_d2'
-    },
-    c3_cy_d2: {
-      id: 'c3_cy_d2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '石师傅转身进了里屋。抽屉拉了一下，很涩，第二次才拉开。'
-        + '他拿出一只铁皮盒子，盒子上的漆掉得只剩一个角，打开来是一叠用皮筋捆着的旧纸和一张硬卡。',
-      next: 'c3_cy_d2_b'
-    },
-    c3_cy_d2_b: {
-      id: 'c3_cy_d2_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '里屋很小，墙上钉着两层木架，架子上是缆绳的样品和旧账本。'
-        + '窗台上放着一只没盖的搪瓷缸，缸底结着一圈茶渍。'
-        + '铁皮柜的抽屉拉开时发出很涩的声音，柜子里除了文件和图纸，还塞着一把已经不能用的量规。',
-      next: 'c3_cy_d3'
-    },
-    c3_cy_d3: {
-      id: 'c3_cy_d3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '「她是我的领航。」他说，'
-        + '「六年前出事那天，我在地面。船回来的时候，带回来的是这个名字，和一个装不进棺材的重量。」'
-        + '他把那张硬卡推过柜台。卡片上是一个年轻女人，穿着联合作训飞行服，左肩的名字条整整齐齐。',
-      next: 'c3_cy_d4'
-    },
-    c3_cy_d4: {
-      id: 'c3_cy_d4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '照片上的人黑短发，发梢参差，左颊旁留着一绺没剪掉的长发。灰绿色的眼睛，左眼瞳孔外缘有一圈更深的环。'
-        + '这张脸和站在柜台前的这张脸一模一样，连脖子右边那颗很小的痣都在同一个位置。',
-      next: 'c3_cy_d5'
-    },
-    c3_cy_d5: {
-      id: 'c3_cy_d5',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉把卡片拿起来，两只手托着，像托一件随时会被风吹走的纸。'
-        + '「这不是我。」她说，'
-        + '「我没有见过这个人。我见过这张脸——每天在镜子里。我没有见过她。」',
-      next: 'c3_cy_d6'
-    },
-    c3_cy_d6: {
-      id: 'c3_cy_d6',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '铁皮盒子里还有一份复印件，纸已经发脆。死亡登记表，编号一栏写着：霜环外环，失踪，认定死亡，姓名薇拉·厄兰，年龄二十四。'
-        + '认定日期是六年前十一月九日。',
-      next: 'c3_cy_d7'
-    },
-    c3_cy_d7: {
-      id: 'c3_cy_d7',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "石师傅从盒底摸出一只用塑封袋装着的小东西。一只机械秒表，表盘上停着 00:00，表壳右侧刻着她名字的缩写。「从救生艇里捞出来的。」他说，「捞到的是一艘空艇。这表当时就停了，我一直留着，想着她回来以后亲手还给她。」",
-      next: 'c3_cy_d8'
-    },
-    c3_cy_d8: {
-      id: 'c3_cy_d8',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉从颈绳上把那只停着的秒表解下来，放在柜台上，和塑封袋里那只并排。'
-        + '两只表一模一样，唯一的区别是刻字：袋子里那只刻着缩写，她脖子上这只什么都没刻。',
-      next: 'c3_cy_d9'
-    },
-    c3_cy_d9: {
-      id: 'c3_cy_d9',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      onEnter: [{ type: 'flag', key: 'vera_knows_fake_id', value: true }],
-      text: "两只表并排搁在柜台上，表盘映着门口阴白的天光。雨声从门口传进来，石师傅的手在裤缝上按着，指关节发白。薇拉站在那里，眼睛一直看着那张硬卡，一眨不眨。",
-      next: 'c3_cy10a'
-    },
-    c3_cy_e1: {
-      id: 'c3_cy_e1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '你把两台泵的单号写在栈房的旧报纸边上：一〇七和一一二，退役单和报关单差一位数。'
-        + '石师傅看了两张报纸角，把它们对在一起，指头压在缝上。',
-      next: 'c3_cy_e2'
-    },
-    c3_cy_e2: {
-      id: 'c3_cy_e2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '「报关单我明天就能让人去问。」他说，'
-        + '「你说的这个姑娘，我拿不准要不要说。」'
-        + '他把报纸折起来，折得很整齐，'
-        + '「因为我认识一个跟她一样的人，六年前死了。」',
-      next: 'c3_cy_e3'
-    },
-    c3_cy_e3: {
-      id: 'c3_cy_e3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '他进里屋拿了一只铁皮盒子出来。抽屉拉了两下才开，皮筋捆着的旧纸，一张硬卡。'
-        + '卡片上的人黑短发、发梢参差，左颊旁留着一绺长发，灰绿色的眼睛，左眼瞳孔外缘有一圈更深的环。',
-      next: 'c3_cy_e4'
-    },
-    c3_cy_e4: {
-      id: 'c3_cy_e4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '你和那张卡片之间隔着两米，和站在卡片前面的活人之间隔着半步。'
-        + '两米是一个人能看清五官的距离，半步是一个人不需要看清的距离。'
-        + '薇拉没有动。她的手指在袖口里蜷起来，白胶布在灯下亮了一线。',
-      next: 'c3_cy_e5'
-    },
-    c3_cy_e5: {
-      id: 'c3_cy_e5',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '「那张卡上的人，什么时候死的。」她问。'
-        + '石师傅报了一个日期，六年前的十一月九日。'
-        + '薇拉把这两个数字念了一遍，很轻，像在记一个坐标。',
-      next: 'c3_cy_e6'
-    },
-    c3_cy_e6: {
-      id: 'c3_cy_e6',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '盒子里还有一只塑封袋装着的机械秒表，表盘停在 00:00，表壳上刻着缩写。'
-        + '薇拉把颈绳上那只解下来，放在旁边。两只表一模一样，只有刻字不同——一只有，一只没有。',
-      next: 'c3_cy_e7'
-    },
-    c3_cy_e7: {
-      id: 'c3_cy_e7',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      onEnter: [{ type: 'flag', key: 'vera_knows_fake_id', value: true }],
-      text: '石师傅把报关单那两张报纸角收进抽屉，又停了一下，把盒子里那份死亡登记复印件推到柜台边上。'
-        + '「复印件给你。」他说，'
-        + '「原件不能出门。她要是问我是谁，你就说，是小石。」',
-      next: 'c3_cy10a'
-    },
-    c3_cy_f1: {
-      id: 'c3_cy_f1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "「我想查一个人的记录。」薇拉说，「薇拉·厄兰。二十四岁，六年前在霜环外环失踪。我想查她当年的编号。我现在用的是 AU-11，属于另一份档案。」她说完，自己把手抬起来，又放下，等着对方的回答。",
-      next: 'c3_cy_f2'
-    },
-    c3_cy_f2: {
-      id: 'c3_cy_f2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '石师傅看了她很久。铁皮盒子拿出来的时候，他的手在盒盖上停了一下，像是在决定要不要打开。'
-        + '盒子打开，里面是一张硬卡、一叠旧纸，和一只塑封袋。',
-      next: 'c3_cy_f3'
-    },
-    c3_cy_f3: {
-      id: 'c3_cy_f3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '硬卡上是黑短发、发梢参差、左颊旁一绺长发的年轻女人，灰绿色眼睛，左眼瞳孔外缘一圈更深的环。'
-        + '死亡登记复印件上写着：霜环外环，失踪，认定死亡，认定日期六年前十一月九日，年龄二十四。',
-      next: 'c3_cy_f4'
-    },
-    c3_cy_f4: {
-      id: 'c3_cy_f4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "薇拉把两只手放在柜台边上，很稳。「她的表在我身上。」她说，「我的报到文件里写着这个名字。我想查清这个名字原来的主人。她的事，请您告诉我。」",
-      next: 'c3_cy_f5'
-    },
-    c3_cy_f5: {
-      id: 'c3_cy_f5',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '石师傅把塑封袋推到她面前。袋子里的机械秒表停在 00:00，表壳上刻着缩写。'
-        + '薇拉把颈绳上那只解下来，并排放在旁边。两只表完全一样，只有刻字不同。',
-      next: 'c3_cy_f6'
-    },
-    c3_cy_f6: {
-      id: 'c3_cy_f6',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      onEnter: [{ type: 'flag', key: 'vera_knows_fake_id', value: true }],
-      text: '「她是我的领航。」石师傅说，'
-        + '「你脖子上的表，是她出事那天带着的那只。你报的名字，是她留在登记表上的那个名字。别的我不知道。」'
-        + '他把死亡登记复印件对折，推过柜台。',
-      next: 'c3_cy10a'
-    },
-    c3_cy10a: {
-      id: 'c3_cy10a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '雨小了。'
-        + '薇拉把复印件收进救生背心内袋，把两只秒表都放进同一个袋子，袋子口折了三折，按在胸口，按了很久。'
-        + '她没有哭，也没有再问。走出去的时候她在门槛上停了一下，把鞋底的水蹭干净才踏上街。',
-      next: 'c3_cy11a'
-    },
-    c3_cy11a: {
-      id: 'c3_cy11a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: "诺瓦在街对面等着，观测板夹在腋下，没有翻开。「谈完了？」她说，「我这边记了一项，来源是登记表：军需栈房旧员工石某，确认六年前有一条失踪认定。」她看了薇拉一眼，「这一句我写不确定。原因是薇拉·厄兰。」",
-      next: 'c3_cy12a'
-    },
-    c3_cy12a: {
-      id: 'c3_cy12a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉对诺瓦点了下头。'
-        + '「不确定是对的。」她说，'
-        + '「我也写不确定。」',
-      next: 'c3_cy13a'
-    },
-    c3_cy13a: {
-      id: 'c3_cy13a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '看门那只猫从栈房的墙头上跳下来，落在你们中间，抖了抖身上的水，然后走开。'
-        + '街灯一盏一盏亮起来，把港区照成一片湿的橙色。',
-      next: 'c3_cy14a'
-    },
-    c3_cy14a: {
-      id: 'c3_cy14a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '出港区的路上，灰鸢的挂架修好了，新换的销子比原来的粗一档。'
-        + '十八号栈房后面那台泵在打水，水声很响，泵壳上还留着刚才那只手按出来的掌印。',
-      next: 'c3_cy15a'
-    },
-
-    // ══ 第五节拍：天气转坏的通报（city → 岔路，duty） ══════════════════════════
-    c3_cy15a: {
-      id: 'c3_cy15a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'system',
-      text: '港区广播：风暴带自东向西经过澜湾，预计后天傍晚进湾，海面风力升到九级，锚点浮标进入维护状态。'
-        + '广播停了一下，又补一句：作业窗口只留到风暴进湾之前，夜航船一律推迟出港。',
-      next: 'c3_cy16a'
-    },
-    c3_cy16a: {
-      id: 'c3_cy16a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '从今晚算起，到风暴进湾还有两天。够在港区把该核的字核完，再把台地那一趟走掉。'
-        + '那几座基站里有一座还挂着备用电源，里面的记录仪时间戳，是核对死航线第二段锚链的最后一个办法——以前是最后一个，现在只剩这一趟。',
-      next: 'c3_cy17a'
-    },
-    c3_cy17a: {
-      id: 'c3_cy17a',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '伊芙娜在栈房门口等你们，手里拿着一份港区地图，地图上圈了三个点。'
-        + '「台地那条路我走过一次，来回四个小时。」她说，'
-        + '「今晚回船，天亮以后上坡；你要决定先去哪儿——东岬海堤有一条旧路可以绕，路上要停一次；不去，就直接上坡。」',
-      next: 'c3_choice_detour'
-    },
-    c3_choice_detour: {
-      id: 'c3_choice_detour',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '地图上，东岬那条线用铅笔画得很轻，台地那条线是印上去的。两条线在坡底的旧堤口汇合。',
-      choices: [
-        {
-          id: 'c3_dt_coast',
-          label: '走东岬：绕一段海堤，把话说完，再上坡。',
-          next: 'c3_co01',
-          reaction: '伊芙娜把地图折起来收进口袋。她说东岬那段路她一个人走，让你和薇拉先走，说到堤口再合。',
-          effects: [
-            { type: 'flag', key: 'c3_dt_coast', value: true }
-          ]
-        },
-        {
-          id: 'c3_dt_direct',
-          label: '直接上坡：把七个小时全留给台地，海堤以后再说。',
-          next: 'c3_dt_d1',
-          reaction: '伊芙娜在台地那条线上按了一下，把折痕压平。她说那就没有以后了——风暴过去台地的路基会断一半，这条路只走这一趟。',
-          effects: [
-            { type: 'flag', key: 'c3_dt_direct', value: true }
-          ]
-        }
-      ]
-    },
-    c3_dt_d1: {
-      id: 'c3_dt_d1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: "「那就走印的这条。」伊芙娜说，「今晚回船，天亮出发。薇拉跟我一台车，你和诺瓦一台。上去以后，电台只用短报，别提名字，提编号。」她把车钥匙扔给你，「路上有七个小时。你们要聊什么，可以趁这段路聊聊。下坡就要开始忙了。」",
-      next: 'c3_sf01'
-    },
-
-    // ══ 第六节拍：东岬海堤，退路（coast / off_duty） ═══════════════════════════
-    c3_co01: {
-      id: 'c3_co01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '东岬的海堤是旧的，堤面上铺着一层被海风吹糙的石板，缝里长出贴地的草。'
-        + '太阳压在堤口的海面上，把石板照成暖褐色；远处澜港的灯一盏一盏亮起来，像一条贴在水上的白线。'
-        + '出海一天的渔船正排着队往湾里走，桅顶的绿灯一盏接一盏。',
-      next: 'c3_co02'
-    },
-    c3_co02: {
-      id: 'c3_co02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '伊芙娜把改装车停在堤口的检修道上，从后座拿出两个保温壶，一个给你，一个自己留着。'
-        + '她拧开盖子，里面的汤还烫，味道很淡，是船上那种淡。',
-      next: 'c3_co03'
-    },
-    c3_co03: {
-      id: 'c3_co03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'ivna',
-      text: "「从这里到堤口，一千二百米。」她说，「你走前面，我和她走后面。我陪她慢慢走，你到堤口等我们。」她喝了一口汤，「这条堤我六年前来过一次，那次是来接人，没接到。」",
-      next: 'c3_co04'
-    },
-    c3_co04: {
-      id: 'c3_co04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '你走在前面。身后的脚步一前一后，都不快。'
-        + '海风把薇拉背心上的旧姓名条吹起来，又拍回去。她的影子长一截短一截，跟着堤面上的石板缝一起走。',
-      next: 'c3_co04_b'
-    },
-    c3_co04_b: {
-      id: 'c3_co04_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '堤下面的水很清，退潮时留下的水洼里能看见石头和一只慢慢移动的蟹。'
-        + '薇拉在水洼边停了一步，看了两秒，然后跟上来，什么都没有说。',
-      next: 'c3_co05'
-    },
-    c3_co05: {
-      id: 'c3_co05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'ivna',
-      text: '「今天那份复印件，我看到了。」伊芙娜说。'
-        + '「你收在背心内袋里，右边那一格，鼓出来一块。」'
-        + '她走到堤边，把手里的保温壶放在石台上，'
-        + '「我不问里面写了什么。我问你一句：你现在想怎么用它。」',
-      next: 'c3_co06'
-    },
-    c3_co06: {
-      id: 'c3_co06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'serious',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「交上去。」薇拉说，'
-        + '「交给谁我不确定。基廷要核对档案，复印件就是核对结果。交上去，我这个人就没有名字了，档案上会写待核。」',
-      next: 'c3_co07'
-    },
-    c3_co07: {
-      id: 'c3_co07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'serious',
-      tone: 'off_duty',
-      speaker: 'ivna',
-      text: "「不交，也不会有名字。」伊芙娜把外套下摆掀起来一点，又放下。「我锁骨底下那块板子是打进去的，编号 XR-03。有人在文件上替我把那三个数字划掉过——换了一份空白身份，他们就更方便给我安排任务。」",
-      next: 'c3_co08'
-    },
-    c3_co08: {
-      id: 'c3_co08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'ivna',
-      text: "「所以这条路我走过。」她说，「有三个地方可以去。我把情况告诉你，你想好了再答。」她伸出手指，一根一根数：「一，联合的档案室。当面核对，人在编制里，代价是从此每次出港都要签一份身份确认表。」",
-      next: 'c3_co09'
-    },
-    c3_co09: {
-      id: 'c3_co09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'ivna',
-      text: '「二，外环的矿站。赤垣在澜港有一条接应线，头一句话是问货价。去了就没有编号，也没有担保人。三，第三边，灰塔。他们给条款，条款写在纸上，纸是有价的。」'
-        + '她把第三根手指收回去，'
-        + '「还有第四个地方，不算地方：留在船上。这个我最后再说。」',
-      next: 'c3_co10'
-    },
-    c3_co10: {
-      id: 'c3_co10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'serious',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉看着堤下的水。'
-        + '「四个地方我都记着。」她说，'
-        + '「我不会现在选。我不能凭一句话判断哪个地方更好。我需要知道每个地方要我做什么、给我什么、什么时候能走。」',
-      next: 'c3_co11'
-    },
-    c3_co11: {
-      id: 'c3_co11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'ivna',
-      text: '「可以。」伊芙娜说，'
-        + '「这句话我等了一路。你要是刚才立刻点头，我反而要拦你。」'
-        + '她弯腰把保温壶收起来，'
-        + '「条件我给你记着：你要能拿到每一份条款的原文，一个字都不能是我或他复述的。」',
-      next: 'c3_co11_b'
-    },
-    c3_co11_b: {
-      id: 'c3_co11_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '堤上起了风，风里有一点咸味。'
-        + '远处的港区开始亮灯，一盏一盏连着亮，亮到最靠海的那排就停了——再过去是礁石，没有灯。',
-      next: 'c3_co12'
-    },
-    c3_co12: {
-      id: 'c3_co12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「记下了。」薇拉说。'
-        + '她顿了一下，忽然问：'
-        + '「你刚才说，你六年前来过这条堤，是来接人的。那个人接回去了吗。」',
-      next: 'c3_co12_b'
-    },
-    c3_co12_b: {
-      id: 'c3_co12_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '堤上有一只翻过来的小木船，船底积着清水。'
-        + '伊芙娜把保温壶放在船帮上，看了看远处那条正在往港区走的渔船。'
-        + '那条船的桅顶挂着一盏绿灯，灯随着浪一起一落，像是有人在很远的地方点头。',
-      next: 'c3_co15'
-    },
-
-
-    c3_co15: {
-      id: 'c3_co15',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'coast',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '回到堤口的时候，天边那块乌云压得更低。伊芙娜把车钥匙插进锁孔，'
-        + '看了一眼后座上的两个空保温壶，说下回带一个就够了。',
-      next: 'c3_sf01'
-    },
-
-    // ══ 第七节拍：台地，关系落点（surface / off_duty） ══════════════════════════
-    c3_sf01: {
-      id: 'c3_sf01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '台地的路是压出来的，压在层状的岩面上，一路往上盘。'
-        + '上午的硬光斜着打在岩脊上，云影从上面跑过，跑得比车快；路边贴地的草一丛一丛，踩上去会发出干脆的响。',
-      next: 'c3_sf01_b'
-    },
-    c3_sf01_b: {
-      id: 'c3_sf01_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '车往上盘的时候，窗外的港区一段一段缩小。'
-        + '开到第一个回头弯，能看见渡鸦号停在下面：四百二十米长的旧船，海军蓝的装甲板，船头那截阶梯一样的方头，三条侧面开口里有一条开着，机库的灯亮着。',
-      next: 'c3_sf02'
-    },
-    c3_sf02: {
-      id: 'c3_sf02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '旧基站在台地北侧，三座混凝土壳子半埋在岩里，屋顶上的天线歪了一根。'
-        + '其中一座还挂着备用电源，指示灯每隔四秒亮一次，亮的时候能听见壳子里有很轻的电流声。',
-      next: 'c3_sf03'
-    },
-    c3_sf03: {
-      id: 'c3_sf03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '诺瓦把观察台架起来，接了三条线。'
-        + '「记录仪还活着，时间戳准。」她说，'
-        + '「死航线第二段锚链的过点时间可以对上——对上以后，我们能算出一个偏移量，知道那段锚链被改写的时候用的是哪套口令。」',
-      next: 'c3_sf04'
-    },
-    c3_sf04: {
-      id: 'c3_sf04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '伊芙娜留在坡下守车，电台只留短报。'
-        + '「二十分钟。」她说，'
-        + '「二十分钟对不上就把东西拆回去，风暴上来之前路基要封。」'
-        + '她说完把车开到坡脚最平的一块岩面上，熄了火。',
-      next: 'c3_sf05'
-    },
-    c3_sf05: {
-      id: 'c3_sf05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '记录仪吐出来的纸带上，第二段锚链的过点时间比联合给的预测早了四分十一秒。'
-        + '诺瓦把纸带按在岩面上，用一支铅笔沿着两行数字画了一条线。线的两头对不上，中间空出来一小段。',
-      next: 'c3_sf05_b'
-    },
-    c3_sf05_b: {
-      id: 'c3_sf05_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '基站里积着一层细沙，门框上有一道被风磨出来的浅槽。'
-        + '墙上还留着手写的值班表，最后一格的日期停在六年前，字迹被太阳晒得发白。'
-        + '记录仪在墙角，外壳上的漆成片地起皮，指示灯亮的时候能把它照出一点颜色。',
-      next: 'c3_sf06'
-    },
-    c3_sf06: {
-      id: 'c3_sf06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: "「四分十一秒，正好对上那次修改。」她说，「有人在我们过点之前，先把那座浮标的编号改过一次。改的人在台地这边的基站里留过一串校验码——基站记录仪记下来了，因为它不认识那串码，就把它当异常存了六年。」",
-      next: 'c3_sf07'
-    },
-    c3_sf07: {
-      id: 'c3_sf07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'player',
-      text: '「把校验码抄下来，原件留着。」',
-      next: 'c3_sf08'
-    },
-    c3_sf08: {
-      id: 'c3_sf08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      onEnter: [{ type: 'flag', key: 'anchor_key_fragment_2', value: true }],
-      text: "「抄完了。」诺瓦把校验码写在纸带背面，写了四行。她写完没有立刻收笔，在最后一行的下面留着一段空白，然后在那段空白里写了一个词：不确定。「这行留给后面核对的人。」她说，「操作人还没查到，但人为修改的证据在这里。两件事得写清楚。」",
-      next: 'c3_sf09'
-    },
-    c3_sf09: {
-      id: 'c3_sf09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '基站壳子里那盏指示灯第四次亮起来。'
-        + '诺瓦把外部记录接口从基站的维护口上拆下来，螺丝收紧，盖板归位，地上的线一根一根卷好。'
-        + '她做完这些才说：'
-        + '「她今天在栈房里没有哭。我写报告的时候，这一栏我不知道该写什么。」',
-      next: 'c3_sf09_b'
-    },
-    c3_sf09_b: {
-      id: 'c3_sf09_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '基站还留着一组旧的电量记录：六年前十一月八日夜里到九日凌晨，主电源连着断了四次。'
-        + '记录纸的边缘被水泡过，最后一行只剩一半：二十三时四十七分，外部请求接入，来源未登记。'
-        + '诺瓦把这一行抄下来，在旁边注了一个问号。',
-      next: 'c3_sf10'
-    },
-    c3_sf10: {
-      id: 'c3_sf10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'player',
-      text: '「那就不写。」',
-      next: 'c3_sf11'
-    },
-    c3_sf11: {
-      id: 'c3_sf11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'nova',
-      text: "「报告的空白栏会被退回来，要求补读数。」诺瓦合上观测板，「写『不确定』才能把这个问题保留下来，等后面查。」她又看你一眼，「今天这段谈话就到这里吧。我还想少写一份接触说明。」",
-      next: 'c3_sf12'
-    },
-    c3_sf12: {
-      id: 'c3_sf12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: "风把纸带的尾巴吹起来，诺瓦用记录仪压住它，又从背包里拿出三块压缩饼和两个水袋。「船上的饭点我们赶不上。」她说，「饼还热，趁早吃。」饼很咸，你咽了两口，就拧开水袋喝水。三个人在基站背风的一侧坐着，把最后一块掰成了三份。",
-      next: 'c3_sf13'
-    },
-    c3_sf13: {
-      id: 'c3_sf13',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '薇拉把分给她的那一份吃完了，包括碎在包装纸角里的渣。'
-        + '「我在船上吃过一次这种饼。」她说，'
-        + '「那天是检修，铎兰把饼泡在汤里。他泡的那一份比我泡的软。我按同样的时间泡的，还是硬的。」',
-      next: 'c3_sf13_b'
-    },
-    c3_sf13_b: {
-      id: 'c3_sf13_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '基站背风的那一侧有一块平一点的岩面，坐上去正好能挡住风。'
-        + '台地下面是一整片海，云影一块一块地在上面走。'
-        + '风里没有机械的味道，只有草被晒过以后那种干的味道。',
-      next: 'c3_sf14'
-    },
-    c3_sf14: {
-      id: 'c3_sf14',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'nova',
-      text: '诺瓦笑了一声，笑得有点突然，自己先愣了一下。'
-        + '「因为他泡的时候在跟人吵架，忘了时间。」她说，'
-        + '「你下次也找个人吵一架，饼就软了。」',
-      next: 'c3_sf15'
-    },
-    c3_sf15: {
-      id: 'c3_sf15',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '诺瓦去拆观察台的时候，薇拉留在基站背风的那一侧没有动。'
-        + '她把纸袋折成方形，压在一块小石头下面，然后看向台地外面那片海。'
-        + '云影从她脸上掠过去，又回来。',
-      next: 'c3_sf16'
-    },
-    c3_sf16: {
-      id: 'c3_sf16',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: "「有件事想问你。」她说，「等任务结束，你最想做什么？」",
-      next: 'c3_choice_plateau'
-    },
-    c3_choice_plateau: {
-      id: 'c3_choice_plateau',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '她没有看你手里的水袋，也没有看观察台，只看着你。台地下面，伊芙娜的车灯亮了一下，又灭下去，是短报收到。',
-      choices: [
-        {
-          id: 'c3_pl_ship',
-          label: '「我要这艘船完整地飞出去。船在，人才有地方站。」',
-          next: 'c3_sf_a1',
-          reaction: '她说记下来了，然后追问了半句：船完整以后呢。你没有立刻答上来，她没有催，等你把水袋拧上盖子才继续。',
-          effects: [
-            { type: 'flag', key: 'c3_pl_ship', value: true },
-            { type: 'trust', who: 'vera', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_pl_truth',
-          label: '「我要那条航线明天还亮着。谁的名字写在上面无所谓，灯不能灭。」',
-          next: 'c3_sf_b1',
-          reaction: "她慢慢点头，往远处的浮标看了一眼。以前听到的都是争夺航道的命令，这次有人惦记着航路上的灯。她把这句话记了下来。",
-          effects: [
-            { type: 'flag', key: 'c3_pl_truth', value: true },
-            { type: 'trust', who: 'vera', amount: 1 },
-            { type: 'standing', who: 'scarlet', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_pl_crew',
-          label: '「我要船上这四个人以后还能一起吃饭，别的以后再说。」',
-          next: 'c3_sf_c1',
-          reaction: '她把这个答案重复了一遍，重复的时候把「四个人」念成了「四个」。她说这个人数的算法她第一次用，用得不太熟。',
-          effects: [
-            { type: 'flag', key: 'c3_pl_crew', value: true },
-            { type: 'trust', who: 'vera', amount: 1 },
-            { type: 'trust', who: 'ivna', amount: 1 }
-          ]
-        }
-      ]
-    },
-    c3_sf_a1: {
-      id: 'c3_sf_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「船完整以后呢。」她问。'
-        + '你想了一会儿，说你还不知道，得看下个月航线能不能通。'
-        + '「那就先记着这件事。」她说，'
-        + '「下个月有了答案，你告诉我。我会问第二遍。」',
-      next: 'c3_sf17'
-    },
-    c3_sf_b1: {
-      id: 'c3_sf_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「灯不能灭。」她把这句话跟着念了一遍。'
-        + '「这句话我记着。它比船要小一点，比名字要大一点。我可以照着它做事，不用先问一遍对不对。」',
-      next: 'c3_sf17'
-    },
-    c3_sf_c1: {
-      id: 'c3_sf_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「四个人。」她说，'
-        + '「船上一共多少人，我不知道准确数字。四个人我数得出来：你、伊芙娜、铎兰、诺瓦。」'
-        + '她停了一下，'
-        + '「我在外面。这不影响这句话，我先把这件事记清楚。」',
-      next: 'c3_sf17'
-    },
-    c3_sf17: {
-      id: 'c3_sf17',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '「第二个问题。」她说，'
-        + '「我这个人是怎么来的。今天以前，我以为只要按手册做，就不会错。今天以后，我手册上第一页写的名字是别人的。」'
-        + '她把手伸进背心内袋，摸了那叠折了三折的复印件一下，没有拿出来。',
-      next: 'c3_sf18'
-    },
-    c3_sf18: {
-      id: 'c3_sf18',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'player',
-      text: '「不管那个名字原来是谁的。你在这条船上做的每一件事，是你做的。」',
-      next: 'c3_sf19'
-    },
-    c3_sf19: {
-      id: 'c3_sf19',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'warm',
-      tone: 'off_duty',
-      speaker: 'vera',
-      text: '她听完没有立刻回话，先把水袋递给你，然后把两只手在膝盖上放平。'
-        + '「我不确定这句话能不能当依据。」她说，'
-        + '「但我把它记在第一页。第一页原来是名字的位置，现在放着这句话。」',
-      next: 'c3_sf20'
-    },
-    c3_sf20: {
-      id: 'c3_sf20',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '坡下传来两声短报：风暴提前了。'
-        + '你们把观察台收进车里，回头看了一眼台地北侧的基站——指示灯还在按四秒一次亮，像什么都没发生。',
-      next: 'c3_sf20_b'
-    },
-    c3_sf20_b: {
-      id: 'c3_sf20_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'surface',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '收线的时候诺瓦把纸带卷成一卷，塞进筒里，筒口用胶带封了两道。'
-        + '薇拉把折叠椅收起来，靠着基站墙站了一会儿。'
-        + '台地边上，云从西面压过来，把远处的海面切成明暗两块。',
-      next: 'c3_lb01'
-    },
-
-
-    // ══ 第八节拍：台地与港区之间的地面遭遇战（landbattle / combat） ════════════
-    c3_lb01: {
-      id: 'c3_lb01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'system',
-      text: '港务广播：北侧海面出现不明浮体，数量七到九，正在向岸线释放小型无人机。所有港区居民向东侧高处疏散。'
-        + '广播重复了第二遍，中间夹着电流声。',
-      next: 'c3_lb02'
-    },
-    c3_lb02: {
-      id: 'c3_lb02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'ivna',
-      text: '「灰鸢和夜枭从台地直接起，别回港区落地。」伊芙娜已经上了车，'
-        + '「母舰在浅海外面，无人机想占台地北侧的三座基站——那是这条路唯一的高点。丢了基站，他们能把整个澜湾的锚点当成中继站。」',
-      next: 'c3_lb03'
-    },
-    c3_lb03: {
-      id: 'c3_lb03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'ivna',
-      text: "「交战边界确认。」她报得很快，「港区建筑列入禁射区，目标确认后再开火。追击止于浅海线，外海在母舰火力覆盖下。」她拉上车门，「我在坡下做短波中继。你们的频道我听得到，指挥我不管。」",
-      next: 'c3_lb04'
-    },
-    c3_lb04: {
-      id: 'c3_lb04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '灰鸢从台地北侧的岩面起跳，推进器把碎石往身后扫出一条扇形的印子。'
-        + '左肩那块颜色不一样的替换件在硬光下亮了一下。'
-        + '夜枭跟在右后方，两片侦测翼半展开，探测臂朝下压着。',
-      next: 'c3_lb05'
-    },
-    c3_lb05: {
-      id: 'c3_lb05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「第一组六个，高度一百二，速度七十，从北偏东十七度切入。」薇拉报完参数，'
-        + '「它们不往港区飞，全都朝基站。基站外壳是混凝土，它们带的载荷打不穿——它们要的是屋顶上的天线。」',
-      next: 'c3_lb06'
-    },
-    c3_lb06: {
-      id: 'c3_lb06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'player',
-      text: '「先切第一组。你压高度，把它们的航线往东逼；我从北面拦。」',
-      next: 'c3_lb07'
-    },
-    c3_lb07: {
-      id: 'c3_lb07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「收到。」夜枭压到一百米以下，贴着岩脊横切过去。'
-        + '第一组无人机被迫往东抬，队形拉开成一条斜线。'
-        + '灰鸢从斜线的头上切进去，第一台打着旋掉在岩地上，碎片溅出去很远。',
-      next: 'c3_lb08'
-    },
-    c3_lb08: {
-      id: 'c3_lb08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '第二组从海面方向冒出来，贴得很低。'
-        + '它们擦过防潮堤的顶沿，扬起来的尘土把整条堤面盖住，'
-        + '货轨上停着的一节空车厢被掀翻，滚下坡去，砸在礁石上。',
-      next: 'c3_lb09'
-    },
-    c3_lb09: {
-      id: 'c3_lb09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「第二组八个，带的是两段式。」她报得很平，'
-        + '「前段打天线，后段打机体关节。它们的引信认金属——别用左臂去接，探测臂会先中。」',
-      next: 'c3_choice_firefight'
-    },
-    c3_choice_firefight: {
-      id: 'c3_choice_firefight',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '基站屋顶的天线还剩两根。第二组已经压到坡脚上方六十米，前后分成了两截。',
-      choices: [
-        {
-          id: 'c3_lb_antenna',
-          label: '先保基站：把两截都拦在北坡外面，天线一根也不丢。',
-          next: 'c3_lb_a1',
-          reaction: '夜枭横到北坡正上方，用探测臂的长焦把第二截的引信距离一个一个报出来。灰鸢在岩面上做出两个急转，把两截顶回去。',
-          effects: [
-            { type: 'flag', key: 'c3_lb_antenna', value: true },
-            { type: 'trust', who: 'vera', amount: 1 },
-            { type: 'standing', who: 'concord', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_lb_harbor',
-          label: '先保港区：放基站天线，把无人机群引到空滩上再打。',
-          next: 'c3_lb_b1',
-          reaction: '你把战线往东拉，让天线挨了第一轮。基站屋顶冒起一股白烟，港区那边的疏散车队正好从堤口过去，一辆都没停。',
-          effects: [
-            { type: 'flag', key: 'c3_lb_harbor', value: true },
-            { type: 'standing', who: 'scarlet', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_lb_split',
-          label: '两台分头：你去港区上空，夜枭守基站。',
-          next: 'c3_lb_c1',
-          reaction: '「收到。」薇拉没有多问，掉头回到基站上方。她一个人拦一整个组，用探测臂报三遍引信距离，第三遍的时候声音有点变。',
-          effects: [
-            { type: 'flag', key: 'c3_lb_split', value: true },
-            { type: 'trust', who: 'vera', amount: 1 },
-            { type: 'trust', who: 'ivna', amount: -1 }
-          ]
-        }
-      ]
-    },
-    c3_lb_a1: {
-      id: 'c3_lb_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '第一截在两座基站之间被打散，第二截被逼到岩脊背面。'
-        + '灰鸢的左肩被一块碎片擦过，替换件上多了一道新印子，没裂。'
-        + '基站屋顶的两根天线都还在，指示灯照旧四秒一次亮。',
-      next: 'c3_lb10'
-    },
-    c3_lb_b1: {
-      id: 'c3_lb_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '天线被打掉一根，基站屋顶冒出一股白烟，很快被风扯散。'
-        + '你把整群无人机引到空滩上，在湿沙上把它们一架一架打掉，'
-        + '被打穿的机体落进浅水，冒起来的水柱一排一排。',
-      next: 'c3_lb10'
-    },
-    c3_lb_c1: {
-      id: 'c3_lb_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '灰鸢赶到港区上空的时候，第二组已经分成了三段，一段扑天线，一段扑码头，一段在低空绕圈找目标。'
-        + '你把扑码头的那一段拦住，拦下来的代价是港区的装卸轨被掀掉两节。'
-        + '基站那边的通讯一直没断，探测臂的报数隔几秒就来一次，一次比一次短。',
-      next: 'c3_lb10'
-    },
-    c3_lb10: {
-      id: 'c3_lb10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'vera',
-      text: "「第三组从海里上来了。」薇拉的声音第一次带上了喘，「九台，从澜湾西侧，贴着水面。它们转向港区了——疏散车队正在那边！」",
-      next: 'c3_lb11'
-    },
-    c3_lb11: {
-      id: 'c3_lb11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'ivna',
-      text: '伊芙娜的短波插进来。'
-        + '「车队还有八分钟过西侧堤口。」她说，'
-        + '「渡鸦号在锚地起不了火，机库那两台是你们。港务能派的是两条渔政艇，火力不够。」',
-      next: 'c3_lb12'
-    },
-    c3_lb12: {
-      id: 'c3_lb12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'player',
-      text: '「灰鸢下去。夜枭在高处看水线，把浮体位置喂给渔政艇。」',
-      next: 'c3_lb13'
-    },
-    c3_lb13: {
-      id: 'c3_lb13',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「收到。」夜枭抬到三百米，探测臂切到红外。'
-        + '「浮体七个，水线以下还有两个没露头。第一艘渔政艇右舷七十米有东西在动，别往那边压。」',
-      next: 'c3_lb14'
-    },
-    c3_lb14: {
-      id: 'c3_lb14',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '灰鸢落在西侧堤口外沿的湿沙上，脚下立刻陷进去半米。'
-        + '第一台冲上来的无人机被你按在浪线里，第二台的碎片打在你胸口的装甲上。'
-        + '堤面上，车队的头灯一串一串地往东移。',
-      next: 'c3_lb14_b'
-    },
-    c3_lb14_b: {
-      id: 'c3_lb14_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '落点选在堤口外的湿沙上，灰鸢的脚掌一沉，扬起来的沙和水混成一片。'
-        + '第一台无人机从浪线后面冲出来，速度七十，高度不到二十米，直扑车队的尾车。'
-        + '你横着撞过去，把它按进浅水；第二台从侧面咬上来，碎片打在胸甲上，声音很闷。',
-      next: 'c3_lb15'
-    },
-    c3_lb15: {
-      id: 'c3_lb15',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「左腿，膝盖外侧，擦伤。」她报的是自己。'
-        + '刚才那一轮急横切，夜枭的座舱把手肘护板甩到最外侧，她的膝盖磕在操纵台下面那道横梁上。'
-        + '「不影响的。我再说一遍：不影响的。」夜枭的高度没有掉，探测臂也没有停。',
-      next: 'c3_lb16'
-    },
-    c3_lb16: {
-      id: 'c3_lb16',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'ivna',
-      text: '「车队过堤口了。」伊芙娜报完这一句，'
-        + '「灰鸢撤出浪线，夜枭下来接你。剩下残敌交给渔政艇，它们打不动浮体，但能拖住。」',
-      next: 'c3_lb17'
-    },
-    c3_lb17: {
-      id: 'c3_lb17',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '灰鸢从浪线里退出来的时候，右腿的液压响了一声，不重，但听得出来。'
-        + '夜枭落下来时没有用右腿承重，先把左机械手撑在堤面上，把右腿慢慢放平。'
-        + '它右腿外侧那只接口箱离地只剩一层沙。',
-      next: 'c3_lb18'
-    },
-    c3_lb18: {
-      id: 'c3_lb18',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'landbattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「接口箱外壳有划痕，功能正常。」她在座舱里报完，'
-        + '「灰鸢右腿液压压力低了百分之十四。我们不能再打一场。」',
-      next: 'c3_sb01'
-    },
-
-    // ══ 第九节拍：近海海战，掩护撤离（seabattle / combat） ═════════════════════
-    c3_sb01: {
-      id: 'c3_sb01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'system',
-      text: '港务广播：母舰级浮体两艘进入澜湾西口，正在向近海释放大型无人机。渔船与运输船全部撤向东侧水道。'
-        + '广播最后的编号念得很快，念完就切成了警报音。',
-      next: 'c3_sb02'
-    },
-    c3_sb02: {
-      id: 'c3_sb02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'ivna',
-      text: '「撤离船队在澜湾西口，十七条，最大的那条装了四十六个人。」伊芙娜的短波里有浪声，'
-        + '「渡鸦号在锚地压着，甲板上的近防炮能盖住水道，但盖不住西口——你们的机体去那里。」',
-      next: 'c3_sb03'
-    },
-    c3_sb03: {
-      id: 'c3_sb03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「西口水深二十三米，浮体吃水九米，可以在浅堆上把它们逼住。」薇拉报得很快，'
-        + '「风浪九级，掠海高度低于三十米会被浪盖住。我建议我方留一台在高处。」',
-      next: 'c3_sb04'
-    },
-    c3_sb04: {
-      id: 'c3_sb04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'player',
-      text: '「你留高处。灰鸢下去。」',
-      next: 'c3_sb05'
-    },
-    c3_sb05: {
-      id: 'c3_sb05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「等一下。」薇拉第一次没有先说收到。'
-        + '「灰鸢的右腿液压低百分之十四，掠海动作里有一段要单腿承重。夜枭的推力小，但我这台的右腿是完好的。」'
-        + '她只说到这里，没有替你决定。',
-      next: 'c3_sb05_b'
-    },
-    c3_sb05_b: {
-      id: 'c3_sb05_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '渔政两条艇按约定关掉航灯，只留桅顶一盏绿灯。'
-        + '它们贴着堤脚往西口走，速度慢，船身被浪推得侧过来，又扶正。'
-        + '灰鸢在它们上方五十米处跟着，机体下面的水面被灯光照出一条窄窄的亮线。',
-      next: 'c3_choice_sea'
-    },
-    c3_choice_sea: {
-      id: 'c3_choice_sea',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '西口水道上的十七条船已经排成了两列。浪把它们抬起来又放下去，最高的那条船甲板上站满了人。',
-      choices: [
-        {
-          id: 'c3_sea_swap',
-          label: '改令：夜枭下去压浮体，灰鸢在高处带船队走。',
-          next: 'c3_sb_a1',
-          reaction: '「收到。」这一声她答得比刚才快。夜枭掠过你的座舱时把探测臂收得很紧，两片侦测翼完全展开，像把整条水道抬在翅膀底下。',
-          effects: [
-            { type: 'flag', key: 'c3_sea_swap', value: true },
-            { type: 'trust', who: 'vera', amount: 2 }
-          ]
-        },
-        {
-          id: 'c3_sea_push',
-          label: '按原令执行：灰鸢下去，右腿的账回头再算。',
-          next: 'c3_sb_b1',
-          reaction: '「收到。」她没有再提这件事，把夜枭抬到四百米，用探测臂把两个浮体的每一次转向都报出来。她的报数很短，短到听不出情绪。',
-          effects: [
-            { type: 'flag', key: 'c3_sea_push', value: true },
-            { type: 'standing', who: 'concord', amount: 1 }
-          ]
-        },
-        {
-          id: 'c3_sea_both',
-          label: '两台一起下：一台拦浮体，一台贴船队走。',
-          next: 'c3_sb_c1',
-          reaction: '这个方案把两台机体都放进了浪线里。伊芙娜在短波里沉默了两秒，说知道了，然后让渔政艇把灯火全部关掉。',
-          effects: [
-            { type: 'flag', key: 'c3_sea_both', value: true },
-            { type: 'trust', who: 'vera', amount: 1 },
-            { type: 'trust', who: 'ivna', amount: -1 }
-          ]
-        }
-      ]
-    },
-    c3_sb_a1: {
-      id: 'c3_sb_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '夜枭冲进西口的时候把第一排浪整个劈开，水从两片翼面上甩出去。'
-        + '它用左机械手按住第一艘浮体的试射口，把那个口子压进水里，'
-        + '第二艘浮体转舵想走，被灰鸢从高处打掉了转向桨。',
-      next: 'c3_sb_a2'
-    },
-    c3_sb_a2: {
-      id: 'c3_sb_a2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「第一艘不打了。」她在浪声里报，'
-        + '「第二艘在往浅堆上靠，它想把自己搁上去——搁上去就还能当一次炮台。我推它出去还是让它搁。」',
-      next: 'c3_sb_a3'
-    },
-    c3_sb_a3: {
-      id: 'c3_sb_a3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'player',
-      text: '「让它搁。搁在浅堆上它自己下不来，我们回头再拆。」',
-      next: 'c3_sb_a4'
-    },
-    c3_sb_a4: {
-      id: 'c3_sb_a4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '第二艘浮体冲上浅堆，船身歪成三十多度，试射口抬不起来。'
-        + '夜枭从它上方退出来，右腿在水面上方两米处转了个身，'
-        + '接口箱底部蹭过一块礁石，火星很短，落到水里就没了。',
-      next: 'c3_sb06'
-    },
-    c3_sb_b1: {
-      id: 'c3_sb_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '灰鸢压到浪线里，右腿每一次蹬水都比左腿慢半拍。'
-        + '第一艘浮体的试射口被你打哑，代价是右腿膝盖的液压管爆开一条缝，橙色的油在水面上散成一片。'
-        + '第二艘被你顶出西口，转头往深海里跑。',
-      next: 'c3_sb_b2'
-    },
-    c3_sb_b2: {
-      id: 'c3_sb_b2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「灰鸢右腿液压漏了。」薇拉报的时候没有提高声音，'
-        + '「你现在的高度能撑住，但落地的时候右腿会先软。我给你报两个落点：堤口西侧二十米是硬岩，往东四十米是湿沙。湿沙会陷，硬岩会滑。」',
-      next: 'c3_sb_b3'
-    },
-    c3_sb_b3: {
-      id: 'c3_sb_b3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'player',
-      text: '「湿沙。」',
-      next: 'c3_sb_b4'
-    },
-    c3_sb_b4: {
-      id: 'c3_sb_b4',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '灰鸢落在堤口西侧的湿沙上，右腿陷进去，机身整个往右歪。'
-        + '你用左臂撑住地面，把机身扶正，'
-        + '浪从背后推上来，埋过膝盖，又退回去。',
-      next: 'c3_sb06'
-    },
-    c3_sb_c1: {
-      id: 'c3_sb_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '两台机体同时压进浪线。'
-        + '灰鸢在第一艘浮体上打开一个口子，夜枭从侧后把第二艘的转向桨打掉。'
-        + '离得最近的时候，夜枭的左机械手从灰鸢的肩甲上方擦过去，相隔不到一米。',
-      next: 'c3_sb_c2'
-    },
-    c3_sb_c2: {
-      id: 'c3_sb_c2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'serious',
-      tone: 'combat',
-      speaker: 'vera',
-      text: '「灰鸢右肩上方一米。」她报的是两台机体之间的距离。'
-        + '「不用让。我算得准。」'
-        + '她把这句说完，探测臂一直跟着你的机背，没有移开。',
-      next: 'c3_sb_c3'
-    },
-    c3_sb_c3: {
-      id: 'c3_sb_c3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '两条船队在你们身后一个一个地过西口，最大的那条装了四十六个人，甲板上有人朝机体的方向抬了抬手，没有喊，也听不见。',
-      next: 'c3_sb06'
-    },
-    c3_sb06: {
-      id: 'c3_sb06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'narration',
-      text: '渡鸦号的近防炮在水道两侧打出一排短点射，把最后三台无人机压回海里。'
-        + '十七条船全部过完西口，用时十一分钟。'
-        + '最后一艘的尾灯消失在雨幕里之后，港务才把警报降了一档。',
-      next: 'c3_sb07'
-    },
-    c3_sb07: {
-      id: 'c3_sb07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'seabattle',
-      expression: 'neutral',
-      tone: 'combat',
-      speaker: 'ivna',
-      text: "「回来。」伊芙娜的短波很短，「两台都回港区。你陪薇拉进医务舱，腿伤让军医查一遍。现在只有她自己的报告。」",
-      next: 'c3_rp01'
-    },
-    c3_rp01: {
-      id: 'c3_rp01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'hangar',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '两台机体先后在港区北面的维护位落地，冲掉沙和盐以后，从尾部坡道走进渡鸦号的机库，固定在检修位上。'
-        + '灰鸢右腿的液压管在支架上被整根换掉；夜枭的外壳只多两道划痕，右腿外侧那只接口箱上沾着一层细沙，壳体没变形。'
-        + '薇拉从座舱梯上下来的时候左腿先着梯蹬，右腿虚了一下；医务兵在机库边上的操作台上给她清创、上药、缠了两圈绷带，她坐在台子边上，没有让人扶。',
-      next: 'c3_rp02'
-    },
-    c3_rp02: {
-      id: 'c3_rp02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'hangar',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'doran',
-      text: "铎兰从食堂端出来一锅面，锅盖上还压着他那条赭红布巾。「汤是昨天剩的，面是今天煮的。」他把锅放在机库那张折叠桌上，「吃完再吵，吵完再写报告。今晚的饭都留着，回来晚的自己去灶上热。」",
-      next: 'c3_rp03'
-    },
-    c3_rp03: {
-      id: 'c3_rp03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'hangar',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '四个人围着那张折叠桌把面分了。'
-        + '碗不够，薇拉用的是她自己那只写着呼号的杯子，面在里面显得很小一坨。'
-        + '她吃得很慢，先尝一口，再加一点盐，再尝一口——她在给这锅面找正确的比例。',
-      next: 'c3_rp04'
-    },
-    c3_rp04: {
-      id: 'c3_rp04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'hangar',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'nova',
-      text: "「再加就咸了。」诺瓦看着她往杯子里倒第三遍盐，「够了够了，盐罐给我。」薇拉把盐罐放下，尝了一小口，说这次对了。她没有笑，不过她把杯子往桌子中间推了半寸，好让别人也够得到。",
-      next: 'c3_rp05'
-    },
-    c3_rp05: {
-      id: 'c3_rp05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'hangar',
-      expression: 'neutral',
-      tone: 'off_duty',
-      speaker: 'narration',
-      text: '面吃完，谁都没有马上走。'
-        + '伊芙娜把明天的安排压在台面上：天亮以前把灰鸢的液压试完，白天按汛前检修单把两台机体过一遍，天黑之前把该签的字签完。'
-        + '薇拉把自己那只杯子洗干净，倒扣在架子上，然后沿走道去医务舱换药，一路把舱顶的灯按灭了三盏。',
-      next: 'c3_q101'
-    },
-
-    // ══ 第十节拍：她看着自己的档案照（medbay / duty） ════════════════════════
-    c3_q101: {
-      id: 'c3_q101',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '船停在港区三号泊位，舷梯外面是一排夜灯。你们回到船上已经是夜里十一点，机库里两台机体都固定好了，灰鸢右腿的液压管靠在支架上。'
-        + '薇拉膝盖外侧那道擦伤在维护位处理过，现在她一个人在医务舱里换了一遍药、重新缠了两圈，把药盒放回原处，标签朝外。'
-        + '医务舱的灯只开了靠里的那一盏，走道里的灯调成夜间的一半。',
-      next: 'c3_q101_b'
-    },
-    c3_q101_b: {
-      id: 'c3_q101_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '船上的夜班在按部就班地做事：货舱的清点单、机库的过夜检查、舰桥每两小时一次的记录。'
-        + '伊芙娜把今天的战斗记录写完，在末尾加了一行：机体未报损，人员一处擦伤，已处理。'
-        + '她把这一行写完，才允许自己把笔放下。',
-      next: 'c3_q102'
-    },
-    c3_q102: {
-      id: 'c3_q102',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '她把那只袋子放在桌上，把里面两张纸摊开：一张是硬卡的翻拍照片——石师傅允许她拿手机拍一次，另一张是死亡登记复印件。'
-        + '她把两张纸并排摆好，摆得很正，用两只手指按住边角。',
-      next: 'c3_q103'
-    },
-    c3_q103: {
-      id: 'c3_q103',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '你站在医务舱门口。她没有让你进来，也没有让你出去，只是低头看着那张翻拍的照片。'
-        + '照片上的人黑短发、发梢参差、左颊旁一绺长发，灰绿色眼睛，左眼瞳孔外缘一圈更深的环。',
-      next: 'c3_q104'
-    },
-    c3_q104: {
-      id: 'c3_q104',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '她一句话也没说。'
-        + '医务舱那盏灯的光落在她左边的头发上，那一绺长发垂到下巴的位置，和照片上那一绺的位置分毫不差。'
-        + '她的手指按着纸的边角，白胶布在灯下亮了一条线。',
-      next: 'c3_q105'
-    },
-    c3_q105: {
-      id: 'c3_q105',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '过了很久，她伸手把两张纸叠起来，对着原来的折痕折了三折，放回背心内袋，再把内袋的扣子按上。'
-        + '做这些的时候，她的手很稳。'
-        + '然后她抬起头，看着你，还是一个字都没有说。',
-      next: 'c3_q106'
-    },
-    c3_q106: {
-      id: 'c3_q106',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'player',
-      text: '「要不要我今晚把基廷拦在门外。」',
-      next: 'c3_q107'
-    },
-    c3_q107: {
-      id: 'c3_q107',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '「不用。」她说，'
-        + '「他要核对，迟早核到。拦一晚上，明天他带着两个人来，后天带四个人。」'
-        + '她把灯调到最暗那一档，'
-        + '「而且现在我不想一个人待着。这句话我不知道该不该说。」',
-      next: 'c3_q108'
-    },
-    c3_q108: {
-      id: 'c3_q108',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '你没有出去。'
-        + '你在她桌边的折叠椅上坐下来，两个人中间隔着一张桌子和两杯凉掉的水。'
-        + '她把手放在膝盖上，坐得笔直，很久以后肩膀才往下塌了一格。',
-      next: 'c3_q109'
-    },
-    c3_q109: {
-      id: 'c3_q109',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "「问你一件小时候的事。」她说，「你有没有特别喜欢过谁送的一件东西？后来有人要拿走，你一直舍不得还。」",
-      next: 'c3_q110'
-    },
-    c3_q110: {
-      id: 'c3_q110',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'player',
-      text: '「有。一件旧夹克，别人说是我哥的。我穿到破了也没还。」',
-      next: 'c3_q111'
-    },
-    c3_q111: {
-      id: 'c3_q111',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'warm',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '「穿到破。」她把这四个字念了一遍。'
-        + '「我脖子上这块表停在零点，我不知道为什么停在那里，也不知道表壳上为什么没有刻字。但它在。」'
-        + '她摸了摸胸口，'
-        + '「它在我这儿。」',
-      next: 'c3_q112'
-    },
-    c3_q112: {
-      id: 'c3_q112',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '走道尽头传来脚步声，经过医务舱门口，又往舰桥方向去了。'
-        + '桌上的两杯水已经彻底凉了。薇拉把其中一杯推到你那边，自己拿起另一杯，喝了一口，皱了皱眉，还是喝完了。',
-      next: 'c3_q113'
-    },
-    c3_q113: {
-      id: 'c3_q113',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'medbay',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'system',
-      text: '舰内广播：明天傍晚六点三十分，民政所二楼移交单核对。'
-        + '广播念完之后又补了一句：涉及人员请提前十分钟到位。',
-      next: 'c3_ci01'
-    },
-
-    // ══ 第十一节拍：她第一次说「我不想」（city / duty） ═════════════════════════
-    c3_ci01: {
-      id: 'c3_ci01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "第二天傍晚六点半，澜港的雨小成一层雾。港区路面上的积水被风吹出一道一道的纹，街灯刚亮起来，临街的小店还开着门，报关行的门口站着最后几个人。基廷把核对地点放在旧民政所二楼，理由是那里的户籍原件不能出港——这条规定确实印在门口的办事须知上，想换地方还得另外申请。",
-      next: 'c3_ci02'
-    },
-    c3_ci02: {
-      id: 'c3_ci02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「核对不复杂。」基廷把文件夹摊在桌上，摊得很整齐，'
-        + '「六年前霜环外环失踪登记一份，姓名薇拉·厄兰，年龄二十四。你们船上的报到文件一份，姓名薇拉·厄兰，编号 AU-11，看上去二十二。两份文件上的名字是同一个。」',
-      next: 'c3_ci02_b'
-    },
-    c3_ci02_b: {
-      id: 'c3_ci02_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '民政所二楼的窗户朝海，雨痕在玻璃上拉出几条斜线。'
-        + '屋里只有三张桌子，桌上放着印台、订书机和一叠空白登记表。'
-        + '书记员把公章放在桌角，章柄朝外——这间屋子里办事的人都知道，章放在外面是给人看的。',
-      next: 'c3_ci03'
-    },
-    c3_ci03: {
-      id: 'c3_ci03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「结论我不下。」他说，'
-        + '「档案室会下。我现在要办的是程序：编号 AU-11 的身份栏先挂起来，人员按安全处移交程序，随下一班交通艇回档案室当面核对。核对完，编制重新登记。」',
-      next: 'c3_ci04'
-    },
-    c3_ci04: {
-      id: 'c3_ci04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'player',
-      text: '「交接单我看一遍。」',
-      next: 'c3_ci05'
-    },
-    c3_ci05: {
-      id: 'c3_ci05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '单子是两页。第一页写着移交事由、时间、接收单位；第二页是他们那边已经填好的部分：'
-        + '接收条件、医学评估栏、以及一行小字——移交对象在核对期间不得担任机体操作岗。'
-        + '落款那一栏空着，等薇拉自己签。',
-      next: 'c3_ci06'
-    },
-    c3_ci06: {
-      id: 'c3_ci06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉把两页都读完了，读得很慢。'
-        + '「第三行，」她指着那行小字，'
-        + '「把我从机体操作岗拿下来，理由写的是身份未核。这行是标准条款，还是这次加的。」',
-      next: 'c3_ci07'
-    },
-    c3_ci07: {
-      id: 'c3_ci07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「这次加的。」基廷说，'
-        + '「因为你这台机体的存储里有死航线第二段解码。核对期间你不能碰夜枭，这是防止解码被带走。」',
-      next: 'c3_ci08'
-    },
-    c3_ci08: {
-      id: 'c3_ci08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉把笔拿起来，握了一会儿。'
-        + '「命令是：明天早上六点，编号 AU-11 带个人物品登交通艇，接受身份核对，核对期间不得担任操作岗。是否执行。」她把这句话复述得一字不差。',
-      next: 'c3_ci09'
-    },
-    c3_ci09: {
-      id: 'c3_ci09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '基廷点头。'
-        + '窗外的港区正在卸昨天的货，装卸轨的响声一阵一阵进来。'
-        + '纸上的那一行空白，等着有人写下第一个字。',
-      next: 'c3_ci10'
-    },
-    c3_ci10: {
-      id: 'c3_ci10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '「我不想。」她说。'
-        + '声音不大，也没有加重。'
-        + '她把笔放在纸上，笔身压着那一行空白。',
-      next: 'c3_ci11'
-    },
-    c3_ci11: {
-      id: 'c3_ci11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "基廷的手停在文件夹上。他抬头看向薇拉，像在等她把话继续说完。门口的伊芙娜也收住了脚步。",
-      next: 'c3_ci12'
-    },
-    c3_ci12: {
-      id: 'c3_ci12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「你再说一遍。」基廷说，'
-        + '「把这一行念完整。你想说什么，就写在这里，我不改你的字。」',
-      next: 'c3_ci13'
-    },
-    c3_ci13: {
-      id: 'c3_ci13',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "「我不想被移交。」她说，「核对可以在这里做，该签的我会签。我要求留在夜枭上，名字也由我自己决定。」她说完把笔帽盖上，放到纸的左边，位置很正。",
-      next: 'c3_ci14'
-    },
-    c3_ci14: {
-      id: 'c3_ci14',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'keating',
-      text: "基廷把文件夹合上，动作很慢。「记下来了。」他说，「口头拒绝正式命令，写进现场记录。强制移交暂缓。这条街上有三家的人看着，动手就会把事情扩大。」",
-      next: 'c3_ci15'
-    },
-    c3_ci15: {
-      id: 'c3_ci15',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「我给你到今晚零点。」他说，'
-        + '「零点以前，你自己选一个地方写在这张纸上，我就按你写的往上递。零点以后，我按程序递。你不用现在答我。」',
-      next: 'c3_ci16'
-    },
-    c3_ci16: {
-      id: 'c3_ci16',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '伊芙娜把门带上，走廊里只剩下你们三个人。'
-        + '楼下传来一阵短促的货车喇叭，紧接着是有人在喊货位号——澜港的一天照常往下走，跟这间屋子里的事没有关系。',
-      next: 'c3_ci17'
-    },
-    c3_ci17: {
-      id: 'c3_ci17',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: "「这一句你说得对。」伊芙娜说，「零点也是三边约好的回复期限。三边都在等你的答案，谁先拿到你，谁就拿着这条航线的下一段。」她看了一眼手表，「回船上说。舰桥上可以把材料摊开。」",
-      next: 'c3_inside01'
-    },
-
-    // ══ 转场：检查单先落在纸上（city / duty） ═══════════════════════════════════
-    c3_inside01: {
-      id: 'c3_inside01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'city',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '从民政所回到泊位，你们把这一天摊在纸上过了一遍：基廷的移交单、赤垣那张货价表、灰塔的收件编号，还有栈房那份死亡登记复印件。'
-        + '伊芙娜把它们锁进舰桥抽屉，钥匙挂在腰上；诺瓦把栈房复印件装进证物袋，编号是当天的日期。'
-        + '基廷把时限留在单子上：今晚零点，或者他按程序递。',
-      next: 'c3_orb01'
-    },
-
-    // ══ 转场：回轨道（orbit / duty） ════════════════════════════════════════════
-    c3_orb01: {
-      id: 'c3_orb01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '渡鸦号已经在沧澜轨道上，主机熄了火，船身按巡航姿态慢慢转。'
-        + '出港是二十一点四十分：从三号泊位拖到长跑道尽头，两台机体的挂架锁到位，三台主发动机依次点火，甲板在 1.05 g 里抖了一下才抬起机头，澜港在雨幕里缩成一条橙色的湿线。'
-        + '提前离港是伊芙娜定的：船一离港，基廷今晚就没有再派人上船的路，三边要谈什么，都得追到轨道上来谈。',
-      next: 'c3_orb02'
-    },
-    c3_orb02: {
-      id: 'c3_orb02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '离港三十七分钟以后，重力回到 0.8 g，沧澜在舷窗下面转成一弧蓝白，那颗苍白的卫星从画面右下方升起来。'
-        + '机库里，铎兰把夜枭右腿外侧的接口箱按汛前检修单接回原位、通电、在接缝上打了一道封印标记；'
-        + '维修记录写的是「汛前临时断电，复位通电」，值班人签名是薇拉。',
-      next: 'c3_orb03'
-    },
-    c3_orb03: {
-      id: 'c3_orb03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '「三条线跟着我们上来了。」诺瓦把观测板转过来，'
-        + '「联合的护航艇四十公里，灰塔的观测艇十一公里，赤垣的地面电台还在用三年前就该作废的旧代号。」'
-        + '她把三条线并排钉在主屏下面，'
-        + '「他们不进射程，也不走，就在轨道外面等我们自己说。」',
-      next: 'c3_br01'
-    },
-
-    // ══ 第十二节拍：三方同时要人（bridge / duty，章末四选一） ═══════════════════
-    c3_br01: {
-      id: 'c3_br01',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '渡鸦号的舰桥在半环形操纵台中间，中央战术台上摊着三份东西，各自压着一只磁扣。'
-        + '主屏分了三格：左格是澜湾的风暴云图，右格是三条跟踪线，中间那格挂着舷窗外的行星弧线。'
-        + '船已经在轨道上，机库那两台机体都锁在挂架上。',
-      next: 'c3_br01_b'
-    },
-    c3_br01_b: {
-      id: 'c3_br01_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "舰桥的记录灯只开着两颗：一颗照战术台，一颗照主屏。半环形操纵台后面的座椅都转向屏幕，按键上那张手写便签还贴着昨天的日期。中央战术台的三份纸上，磁扣压着三种不同颜色的纸边——蓝的、暗红的、橙的。",
-      next: 'c3_br02'
-    },
-    c3_br02: {
-      id: 'c3_br02',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '第一份是基廷的移交单，两页，第三行的小字还在。'
-        + '第二份是赤垣通过军需栈房递进来的接应线，写在货价表背面，开头一句是问压舱矿石多少钱。'
-        + '第三份是灰塔的观测登记，条款七行，下面附了一页观测排期。',
-      next: 'c3_br03'
-    },
-    c3_br03: {
-      id: 'c3_br03',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「联合的条件不变。」基廷站在战术台一侧，'
-        + '「当面核对，人在编制里，编号保留，我来担保移交期间不做医学处置。你签在第二页。」',
-      next: 'c3_br04'
-    },
-    c3_br04: {
-      id: 'c3_br04',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'keating',
-      text: '「但我要说清楚一件事。」他补了一句，'
-        + '「档案室核对完，如果认定你和六年前那份失踪登记是同一个人，你就得按失踪人员的档案重新登记。名字会留下，年龄会改，编制会重排。这是最干净的一条路，也是最贵的一条。」',
-      next: 'c3_br05'
-    },
-    c3_br05: {
-      id: 'c3_br05',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'doran',
-      text: "铎兰把货价表翻过来，推到台面中央。「赤垣的价我念一遍。」他说，「他们按接头词认人，过去以后再登记。接应线从这里到底下那个栈房，货价表背面的第三行是接头词。过去以后要从头安顿，过冬的矿站和住处都得自己找。」",
-      next: 'c3_br06'
-    },
-    c3_br06: {
-      id: 'c3_br06',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'doran',
-      text: '「条件就这么多，我不替他们加也不替他们减。」他把铜手指按在纸上，'
-        + '「另外一句是我自己的：你去了，那条线上以后多一个人手，少一个名字。矿站那边冬天挺长，活挺多，饭不好吃。」',
-      next: 'c3_br07'
-    },
-    c3_br07: {
-      id: 'c3_br07',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '诺瓦把第三份推过来，她已经在边上手写了两行批注。'
-        + '「灰塔的条款七行，我给你念一条不写在纸上的：他们要的是活体神经读数，观测期三十天，每天两次。第七行写着可撤回，但撤回要走一次医疗评估，评估由他们指定。」',
-      next: 'c3_br08'
-    },
-    c3_br08: {
-      id: 'c3_br08',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '「他们开给我的一句话是：观测对象身份会由观测局登记，不并入联合档案。」她把板子合上，'
-        + '「这句话我不确定能不能信。我写在批注里了：来源为对端口述，需要对方书面确认。」',
-      next: 'c3_br09'
-    },
-    c3_br09: {
-      id: 'c3_br09',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '伊芙娜站在战术台正后方，没有碰那三份纸。'
-        + '「三个地方都是别人的地方。」她说，'
-        + '「还有第四个选项：留在船上。你留下，联合的移交单会一直开着，赤垣的接应线会一直挂着，灰塔的排期会一直排着。船在澜港等天气，等到他们中间有人先动手。」',
-      next: 'c3_br09_b'
-    },
-    c3_br09_b: {
-      id: 'c3_br09_b',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '通讯台开着三个窄带频道，每个频道只留一条最小的接收线。'
-        + '三条线都在等人说话：蓝的那条挂着安全处的呼号，暗红的那条挂着一段货价，橙的那条每隔十分钟发一次对时脉冲。'
-        + '三条线都没有发话，舱里安静得能听见那三盏小灯轮流呼吸。',
-      next: 'c3_br10'
-    },
-    c3_br10: {
-      id: 'c3_br10',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: "「我只说一件事，说完就投弃权。」她看着薇拉，「你今天已经说过自己的意愿，我会原话记录。零点前，我把三方的要求一并报上去，让上面看清他们各自要什么。」",
-      next: 'c3_br11'
-    },
-    c3_br11: {
-      id: 'c3_br11',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉把三份纸一份一份读完，读了很久。'
-        + '读完她把手放在战术台边上，先看向基廷，再看向铎兰，最后看向你和伊芙娜。'
-        + '「我选不了。」她说，'
-        + '「这三份纸里，没有一份写着我要做什么、能做多久、什么时候可以走。你们要我挑的时候，等于让我挑一份我不知道内容的合同。」',
-      next: 'c3_br12'
-    },
-    c3_br12: {
-      id: 'c3_br12',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "「我想先把条件弄清楚。」她说，「零点以前，三份材料都摊开，条件、期限、能带走的东西，一项项写全。在那之后我才决定去向，夜枭先留在船上。」她把手从桌沿收回来，「我刚才想了很久。现在想好了，就这样办。」",
-      next: 'c3_br13'
-    },
-    c3_br13: {
-      id: 'c3_br13',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '主屏右下角的时间跳了一格：二十三点四十七分。'
-        + '三份纸摊在战术台上，磁扣压着各自的角。基廷站着，铎兰坐着，诺瓦把观测板翻开又合上。'
-        + '舷窗外那颗苍白卫星从画面边缘滑过去，主屏上的三条跟踪线一条都没有灭。',
-      next: 'c3_br14'
-    },
-    c3_br14: {
-      id: 'c3_br14',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '「你说话。」伊芙娜对你说，'
-        + '「三边的人都在听。你说什么，船就按什么走。」',
-      next: 'c3_choice_name'
-    },
-    c3_choice_name: {
-      id: 'c3_choice_name',
-      kind: 'choice',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '战术台上的三份纸等着被推向其中一边，或者三份都留在中间。薇拉站在台子对面，没有再替自己解释什么。',
-      choices: [
-        {
-          id: 'c3_nm_concord',
-          label: '把联合那份推到她面前，同时要求核对地点改在船上、由她本人签字。',
-          next: 'c3_nm_a1',
-          reaction: '基廷把第二页翻到正面，把「随交通艇回档案室」那一行划掉，改成「随船至联合港当面核对」。他改完把笔递过去，笔尖朝自己。',
-          effects: [
-            { type: 'flag', key: 'vera_true_name_known', value: true },
-            { type: 'flag', key: 'vera_refused_once', value: true },
-            { type: 'flag', key: 'bridge_coordinates', value: true },
-            { type: 'standing', who: 'concord', amount: 2 }
-          ]
-        },
-        {
-          id: 'c3_nm_scarlet',
-          label: '把货价表交给她，让她决定要不要走那条不写进图的路。',
-          next: 'c3_nm_b1',
-          reaction: "铎兰把纸推到她面前，又把工具箱钥匙搁在纸边，伸手压住被风扇吹起的纸角。",
-          effects: [
-            { type: 'flag', key: 'vera_true_name_known', value: true },
-            { type: 'flag', key: 'vera_refused_once', value: true },
-            { type: 'flag', key: 'bridge_coordinates', value: true },
-            { type: 'standing', who: 'scarlet', amount: 2 }
-          ]
-        },
-        {
-          id: 'c3_nm_spire',
-          label: '接下灰塔的条款，但要求排期落在这艘船上、遥控而不是被带走。',
-          next: 'c3_nm_c1',
-          reaction: '诺瓦当场把条款发回观测局，要求把观测站改成船上遥控单元。二十分钟后回执进来，观测局同意排期后移，条件是他们要一个常驻技术员——诺瓦说这个我来。',
-          effects: [
-            { type: 'flag', key: 'vera_true_name_known', value: true },
-            { type: 'flag', key: 'vera_refused_once', value: true },
-            { type: 'flag', key: 'bridge_coordinates', value: true },
-            { type: 'standing', who: 'spire', amount: 2 }
-          ]
-        },
-        {
-          id: 'c3_nm_aboard',
-          label: '三份都不推：把船留在锚地，等她拿全条款，谁先动手谁先被记下来。',
-          next: 'c3_nm_d1',
-          reaction: '三份纸留在战术台中间，一只磁扣压着三个角。基廷看了两秒，把文件夹扣上；铎兰把货价表折回原来的折痕；诺瓦往观测局的频道发了一行回执，写着暂缓。',
-          effects: [
-            { type: 'flag', key: 'vera_true_name_known', value: true },
-            { type: 'flag', key: 'vera_refused_once', value: true },
-            { type: 'flag', key: 'bridge_coordinates', value: true },
-            { type: 'flag', key: 'crew_split', value: true }
-          ]
-        }
-      ]
-    },
-    c3_nm_a1: {
-      id: 'c3_nm_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉把第二页转到自己面前，在追加要求栏里写了两行：'
-        + '一，核对过程本人在场；二，核对结果出来以前，编号 AU-11 不撤销。'
-        + '她把笔还回去，'
-        + '「这一次是我签的。」',
-      next: 'c3_nm_a2'
-    },
-    c3_nm_a2: {
-      id: 'c3_nm_a2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '基廷撕下移交单第一页的副本，对折，收进文件夹的内侧。'
-        + '他说他会把这份附件单独递上去，不并入原来的那两份。'
-        + '伊芙娜在战术台底下按了两个键，把舰桥的记录灯重新打开一颗。',
-      next: 'c3_ret_a1'
-    },
-    c3_ret_a1: {
-      id: 'c3_ret_a1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'quarters',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '零点前二十分钟，薇拉自己回到住舱，把该带的都带上：两份复印件、两只秒表、那本写到第一页的小本子。'
-        + '她没有收拾行李，只把床铺折好、把借来的杯子放回架子。'
-        + '经过机库的时候她又在检修单上确认了一遍接口箱那一栏，签名栏写的是「随船核对」。',
-      next: 'c3_ship_concord'
-    },
-    c3_nm_b1: {
-      id: 'c3_nm_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "薇拉把货价表拿起来，把背面那三行接头词读了两遍。「第三行是接头词。」她说，「过去以后要自己安顿，我记着。我想试一次，从登记名字开始，都由我自己来。」她说完，把表折好，收进背心内袋，和那两张复印件放在一起。",
-      next: 'c3_nm_b2'
-    },
-    c3_nm_b2: {
-      id: 'c3_nm_b2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'doran',
-      text: "铎兰把工具箱钥匙收回来，挂回腰带上。「那条线我走过三回。」他说，「头一回是送货，第二回是接人，第三回是去认领一具遗体。都不好走。你要是走到一半想回来，让当地人替你联系阿吉斯，他们知道怎么传话。」",
-      next: 'c3_ret_b1'
-    },
-    c3_ret_b1: {
-      id: 'c3_ret_b1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '她真的去了。'
-        + '第二天午后，伊芙娜把渡鸦号停在澜湾外湾的锚位上，用一条没有编号的小艇把她送到外湾浮标北侧——小艇开出去的时候船上的灯全灭，只留桅顶一盏绿灯。'
-        + '一个半小时以后小艇回来，薇拉自己从舷梯上跨进来。'
-        + '她靴子上沾着水泥灰，袖口里有渔货舱的味道，内袋里多了一张字条：这条接应线从今天起算存在。'
-        + '她只说了一句：「线接上了。用我这双手接的。」',
-      next: 'c3_ret_b2'
-    },
-    c3_ret_b2: {
-      id: 'c3_ret_b2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "凌晨的窗口打开时，渡鸦号从澜湾外湾抬起来。雨带压在云层下面，舷窗很快只剩一片灰，再往上就是干净的蓝白。主循环压到低档以后，铎兰把工具箱第二格锁进三号货舱的柜子，钥匙挂在原来的位置——那半格空出来的位置还保留着，标签纸平整地贴在格沿。",
-      next: 'c3_ship_scarlet'
-    },
-    c3_nm_c1: {
-      id: 'c3_nm_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: "薇拉把条款第七条重读了一遍，然后在空白处写了一行要求：观测期间每一个读数都要有她本人的接收记录。「我签这个。」她说，「原有七条要和这条补充要求一起生效。修改之前，先取得我的同意。」",
-      next: 'c3_nm_c2'
-    },
-    c3_nm_c2: {
-      id: 'c3_nm_c2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'nova',
-      text: '诺瓦把回执发出去，收回来，又发出去一条。'
-        + '「常驻技术员我来当。」她说，'
-        + '「条款里没写技术员要待几年，我按三十天报。三十天以后他们要人，就让他们自己来船上写申请。」'
-        + '她把观测板推到薇拉面前，让她看那两行手写批注。',
-      next: 'c3_ret_c1'
-    },
-    c3_ret_c1: {
-      id: 'c3_ret_c1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '观测单元最后是装在船上的：主桅后面的伸缩臂架腾出一格，灰塔的箱子焊在减震托架上，线从舱壁穿孔进来，接进诺瓦那张观测台。'
-        + '装完以后，诺瓦让薇拉亲手把第一条数据线接上，再让她自己拔下来重接一次：「你要会拆，别只会接。」',
-      next: 'c3_ret_c2'
-    },
-    c3_ret_c2: {
-      id: 'c3_ret_c2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '完成入轨的第二天夜里，渡鸦号在沧澜的晨昏线外侧调了一次姿态。'
-        + '观测单元的箱子在船体外面泛着一点冷光，薇拉把第一组读数念了两遍：一遍给诺瓦，一遍给记录器。'
-        + '锚链第二段解码只交出去一半，另一半留在夜枭的存储器里，读取口令写在她自己的本子上。',
-      next: 'c3_ship_spire'
-    },
-    c3_nm_d1: {
-      id: 'c3_nm_d1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'vera',
-      text: '薇拉把三份纸按原样摆好，一只磁扣压住三个角。'
-        + '「我没有选。」她说，'
-        + '「这句话我知道不算一个答案，但它是我现在能负责的那一句。等三份东西写全，我再选一次。」',
-      next: 'c3_nm_d2'
-    },
-    c3_nm_d2: {
-      id: 'c3_nm_d2',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'serious',
-      tone: 'duty',
-      speaker: 'ivna',
-      text: '「那我报上去：三方同时要人，船上没有决定。」伊芙娜把三份材料扫进平板，'
-        + '「这句话很难看，但它至少是真的。船留在锚地，等天气，也等他们下一步。」'
-        + '她看向铎兰，'
-        + '「你刚才说要给赤垣回一句话。」',
-      next: 'c3_nm_d3'
-    },
-    c3_nm_d3: {
-      id: 'c3_nm_d3',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'doran',
-      text: '「回。」铎兰把货价表折回原来的折痕，'
-        + '「我就说船还在，货没定。这句话他们听得懂。」'
-        + '他把纸塞进工装口袋，口袋鼓出来一块，和另一边那只装着空白便签的口袋一样鼓。',
-      next: 'c3_ret_d1'
-    },
-    c3_ret_d1: {
-      id: 'c3_ret_d1',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'orbit',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '二十六小时以后，风暴带从澜湾上空过去，港务解除封航。'
-        + '渡鸦号等下面那条跑道重新亮起引导灯，才从澜湾外面的锚位抬起来，穿过还没散尽的雨云。'
-        + '入轨以后，机库里的接口箱重新接回通电；唯一没变回来的东西在值班表上——伊芙娜和铎兰的名字被排进了不同的班次，两人都签了字。',
-      next: 'c3_ship_neutral'
-    },
-
-    // ══ 章末收束段：出发前的四个落点（bridge / duty） ══════════════════════════
-    c3_ship_concord: {
-      id: 'c3_ship_concord',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: "零点前十分钟，基廷把改过的移交单副本留在舰桥上。伊芙娜把航向输入导航核心：先去联合港外的汇合点，再决定后面的航程。锚链第二段的解码留在船上，读取需要你和诺瓦两个人的口令。薇拉回住舱以前绕了一趟机库，在汛前检修单上签了字：夜枭右腿外侧的接口箱已经接回通电，接缝上那道封印标记完好。",
-      next: 'out_ch3_concord'
-    },
-    c3_ship_scarlet: {
-      id: 'c3_ship_scarlet',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '零点以前，赤垣在澜港的军需栈房把回话递了上来：三天以后，外湾浮标北侧，接应线只开一次，来船不许带编号。'
-        + '薇拉把回话抄进本子，抬头说了一句：她去，一个人去。'
-        + '伊芙娜没有拦，只把救生背心的扣子替她扣好，又往口袋里塞了一盏备用手电。'
-        + '导航核心里的锚链第二段解码留了一份改写过的通航记录：矿物名对不上，电码对得上。',
-      next: 'out_ch3_scarlet'
-    },
-    c3_ship_spire: {
-      id: 'c3_ship_spire',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '灰塔的回执在半小时后进来：观测排期后移，观测单元装到船上，常驻技术员一名，报到时间另行通知。'
-        + '诺瓦把条款打印了两份，一份给薇拉，一份贴在舰桥的便签板下面，用磁扣压着四角。'
-        + '夜枭的存储器里留了锚链第二段解码的一半，读取口令写在薇拉自己的本子上。',
-      next: 'out_ch3_spire'
-    },
-    c3_ship_neutral: {
-      id: 'c3_ship_neutral',
-      kind: 'dialogue',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      text: '入轨以后，三份没有签字的要求留在舰桥战术台上，磁扣压着各自的角。'
-        + '伊芙娜下令任何人不得私下接三边的通讯，铎兰当场说他做不到，两个人都没有收回自己那句话。'
-        + '机库里，夜枭右腿外侧的接口箱按汛前检修单接回通电，接缝封条完好，签名栏里是薇拉的字。',
-      next: 'out_ch3_neutral'
-    },
-
-    // ══ 章末结果（四个，continuesTo 都是 ch04） ═════════════════════════════════
-    out_ch3_concord: {
-      id: 'out_ch3_concord',
-      kind: 'chapterOutcome',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      outcomeId: 'out_ch3_concord',
-      continuesTo: 'ch04',
-      onEnter: [
-        { type: 'flag', key: 'out_ch3_concord', value: true },
-        { type: 'standing', who: 'concord', amount: 1 }
       ],
-      text: '凌晨的窗口最先排到渡鸦号。'
-        + '船从澜湾的锚位抬起来，穿过还没散尽的雨云，在沧澜的晨昏线外侧进入轨道；护航艇留在四十公里外面，不切入射界，也不离开。'
-        + '移交单被改成「随船核对」，第三行的小字划掉，旁边是薇拉自己写的两行要求；核对结果出来以前，船上谁都不许替她念那个名字。'
-        + '机库里，夜枭右腿外侧的接口箱接回通电，接缝上那道封印标记完好；薇拉在下面的汛前检修单上签了字。'
-        + '船上一共四个人，一个都没有少。'
-        + '按她自己的说法，这一次是她自己签的。',
-      next: null
+      "text": "基廷从舰桥后侧踱下来，灰文件夹夹在腋下，封皮上一个字没有：“审核没完。这一带只有沧澜能接船，落地许可归我签。采买、换挂架，也记进这一栏。”",
+      "next": "c3_05_b"
     },
-    out_ch3_scarlet: {
-      id: 'out_ch3_scarlet',
-      kind: 'chapterOutcome',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      outcomeId: 'out_ch3_scarlet',
-      continuesTo: 'ch04',
-      onEnter: [
-        { type: 'flag', key: 'out_ch3_scarlet', value: true },
-        { type: 'standing', who: 'scarlet', amount: 1 }
-      ],
-      text: '赤垣那条接应线上多了一个没有编号的人手，名字要等到矿站自己给她一个。'
-        + '接头那一个半小时里她不在船上，回来的时候靴子上沾着港区的水泥灰；这件事不写进任何一份记录，只有她自己那张手写字条收在背心内袋里。'
-        + '导航核心里的通航记录被改写了一遍：矿物名对不上，电码对得上。'
-        + '凌晨的窗口打开，渡鸦号从澜湾外湾抬起来，穿过雨带进入沧澜轨道。'
-        + '薇拉回到自己的岗位，夜枭右腿外侧的接口箱接回通电，接缝上那道封印标记完好。'
-        + '船上一共四个人，一个都没有少；她只是从今天起，多了一条不写进任何名单的线。',
-      next: null
+    "c3_05_b": {
+      "id": "c3_05_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "基廷抽一页递给诺瓦：“第四栏往后都签了。港务批哪档窗口，许可从批准时起算六小时。超时算滞留，费用挂船账。钟一响，账就自己往上长。”",
+      "next": "c3_06"
     },
-    out_ch3_spire: {
-      id: 'out_ch3_spire',
-      kind: 'chapterOutcome',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      outcomeId: 'out_ch3_spire',
-      continuesTo: 'ch04',
-      onEnter: [
-        { type: 'flag', key: 'out_ch3_spire', value: true },
-        { type: 'standing', who: 'spire', amount: 1 }
-      ],
-      text: '渡鸦号带着一份三十天的观测条款在傍晚入轨，观测单元装在主桅后面的伸缩臂架上。'
-        + '条款贴在人人都看得见的地方，第七行下面有两行手写批注，字迹是诺瓦的。'
-        + '夜枭的存储器里留着一半解码，读取口令在薇拉自己的本子上；机库里，接口箱接回通电、封印标记完好。'
-        + '船上一共四个人，一个都没有少；她第一次把工作上的东西留在自己身上，而且没有写报告。',
-      next: null
+    "c3_06": {
+      "id": "c3_06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "基廷翻开首页，又慢慢合上，指尖在封皮上压平：“还有份人事记录要核。先核字面。人员怎么处置，另办。”",
+      "next": "c3_07"
     },
-    out_ch3_neutral: {
-      id: 'out_ch3_neutral',
-      kind: 'chapterOutcome',
-      chapter: 'ch03',
-      scene: 'bridge',
-      expression: 'neutral',
-      tone: 'duty',
-      speaker: 'narration',
-      outcomeId: 'out_ch3_neutral',
-      continuesTo: 'ch04',
-      onEnter: [
-        { type: 'flag', key: 'out_ch3_neutral', value: true },
-        { type: 'flag', key: 'crew_split', value: true }
+    "c3_07": {
+      "id": "c3_07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "说完他转身去核对码头水文，只留一个后脑勺。伊芙娜在战术台底下按了两键，舰桥记录灯悄没声熄了一颗。",
+      "next": "c3_07_b"
+    },
+    "c3_07_b": {
+      "id": "c3_07_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "你走到战术台，把三条线又捋一遍。航道处直来直去：交东西，拿窗口。赤垣绕着弯：用货价表上的词回话，等于认下自己看得懂。灰塔最短：一个数字换一个数字。三条线并排亮着，回复栏一个比一个空。",
+      "next": "c3_choice_city"
+    },
+    "c3_choice_city": {
+      "id": "c3_choice_city",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "三个光点还在闪。落地窗口只有三档，错过这班，就得等沧澜的天气带过去。",
+      "choices": [
+        {
+          "id": "c3_orb_full",
+          "label": "按标准流程交：十二个包裹全给航道处，走明天十四点十分窗口。",
+          "next": "c3_or1_a1",
+          "reaction": "伊芙娜调出标准格式移交单，逐份念编号，十二个包一个没漏。基廷站在旁边从头看到尾，半个字没说，只在最后一页敲了敲文件夹。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_orb_full",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "concord",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_orb_first",
+          "label": "先落地再算账：让诺瓦用清单格式回执，把窗口往前压。",
+          "next": "c3_or1_b1",
+          "reaction": "诺瓦在回执末尾添一行技术备注，把“已收到”改成“已收到，内容待核”。她晃了晃数据卡：“这行字能卡住联合盖章，够他们把船拖到落地再说。”",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_orb_first",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "nova",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_orb_clock",
+          "label": "把过点时间卖给灰塔，换自选落地窗口和一份对时文件。",
+          "next": "c3_or1_c1",
+          "reaction": "灰塔回执来得最快：一串校验码、一个落地窗口、一纸对时文件，签发单位是观测局第三观测组。伊芙娜看完，把文件按在台面上说：“回头贴起来，让全船看看这价钱。”",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_orb_clock",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "spire",
+              "amount": 1
+            },
+            {
+              "type": "standing",
+              "who": "concord",
+              "amount": -1
+            }
+          ]
+        }
+      ]
+    },
+    "c3_or1_a1": {
+      "id": "c3_or1_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "十二个包裹逐个验过。第四十分钟，航道处回执到了，窗口锁死在次日十四点十分。基廷签完自己那栏，笔帽咔一声扣好，插回口袋，转身时鞋跟在地板上磕出两响。",
+      "next": "c3_or1_a2"
+    },
+    "c3_or1_a2": {
+      "id": "c3_or1_a2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“收好，问起来就亮这份。”她把副本夹进舰桥夹板，“你照这条路走，我替你答。下回想抄近路，先招呼我一声，一起看。”",
+      "next": "c3_or1_end"
+    },
+    "c3_or1_end": {
+      "id": "c3_or1_end",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "窗口定在次日下午。等待排进轮值：机库做汛前检修，仓库清点要带下船的空罐工具，舰桥照旧每四小时记一次轨道。该歇的人先回住舱，等港务叫船。排班表贴上墙不到一刻钟，住舱那头已经响起呼噜。",
+      "next": "c3_dt01"
+    },
+    "c3_or1_b1": {
+      "id": "c3_or1_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "回执发出，发送时间往后拨了六分钟：“裕度就这么点，够用。”\n她把板子扣到胸前：“明天十三点十分，压下来了。那格原给一条运水产的船。昨天翻在浅滩，空了出来。”",
+      "next": "c3_or1_b2"
+    },
+    "c3_or1_b2": {
+      "id": "c3_or1_b2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“十三点十分，提前一小时。”伊芙娜盯着主屏，指节在台沿敲了一下，“原来那条船的名字留着，查得到我们占了谁的窗口。落地后把排班表复印一份，贴膳食舱门口。”",
+      "next": "c3_or1_b3"
+    },
+    "c3_or1_b3": {
+      "id": "c3_or1_b3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "落地窗口改到次日十三点十分。提前的一小时记进排班表，旁边仍留着那条翻船的编号。",
+      "next": "c3_dt01"
+    },
+    "c3_or1_c1": {
+      "id": "c3_or1_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vester",
+      "text": "灰塔频道里风扇低响。“过点时间收到了。”维斯特语速不快，“和几份预测都对不上，很好。”\n“窗口改到明天十三点四十分。对时文件随回执附上，留着核旧时刻。”",
+      "next": "c3_or1_c2"
+    },
+    "c3_or1_c2": {
+      "id": "c3_or1_c2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vester",
+      "text": "“这份登记只管观测。”维斯特接着说，“我没签保护，也没答应接收你们。要担保，另找肯签的人。”",
+      "next": "c3_or1_c3"
+    },
+    "c3_or1_c3": {
+      "id": "c3_or1_c3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "频段断掉。指挥台多了一纸对时文件，诺瓦读了两遍，逐项校对时刻，附件里只有对时记录。基廷在后侧看完，没有发作，只把文件夹搭扣按响两次。咔。咔。",
+      "next": "c3_or1_c4"
+    },
+    "c3_or1_c4": {
+      "id": "c3_or1_c4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“早了半小时，对时文件也到手了。”伊芙娜说，“观测局会留这笔交易记录，往后别忘是谁收的。”",
+      "next": "c3_dt01"
+    },
+    "c3_dt01": {
+      "id": "c3_dt01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "落地窗口锁死，伊芙娜把舰桥人员分了班。一班去食堂，二班在观察廊待命，任务是把新发的那几箱补给吃掉一部分。膳食舱的原话：“新菜进船前，先腾地方。”",
+      "next": "c3_dt02"
+    },
+    "c3_dt02": {
+      "id": "c3_dt02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "观察廊是封闭加压舱，一排落地舷窗，玻璃上全是细划痕和薄霜，窗边几节长椅，一张积灰的记录台。渡鸦号在这里侧着身，舷窗外是沧澜的弧线和那颗苍白的素月，挪得慢，爬过一格窗框要老半天。",
+      "next": "c3_dt03"
+    },
+    "c3_dt03": {
+      "id": "c3_dt03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "doran",
+      "text": "铎兰拎着加热袋进来，倒出旧罐头、两包没泡开的干粮，热水壶往长椅上一墩：“分了吧，凑一顿。”\n“落地得多买点带叶子的菜。连着见这几只铁罐，舌头快锈了。”",
+      "next": "c3_dt04"
+    },
+    "c3_dt04": {
+      "id": "c3_dt04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "nova",
+      "text": "诺瓦挑起一罐，勺柄敲敲罐底：“换配方了。三年前那回，咸得我记到现在。”\n她问铎兰还记不记得。铎兰想半天，说好像也咸。诺瓦把罐子推过去：“那你试，看新配方有没有长进。”",
+      "next": "c3_dt05"
+    },
+    "c3_dt05": {
+      "id": "c3_dt05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "加热袋的水汽糊了舷窗一层白。薇拉坐在最里侧长椅，把干粮掰碎泡进热水，掐着表算时间。第四分钟舀起尝一口，眉头一皱，勺子放回去，又等了半分钟。",
+      "next": "c3_dt06"
+    },
+    "c3_dt06": {
+      "id": "c3_dt06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "doran",
+      "text": "“等它自己泡开，班都换完了。”铎兰隔着盖子按住薇拉的杯子，往下压了两下，“压碎，快。”\n薇拉再尝，眉头松开，捧着杯子又喝一口。",
+      "next": "c3_dt07"
+    },
+    "c3_dt07": {
+      "id": "c3_dt07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“原来要先压。”杯盖放回去，磕出轻轻一声，“手册漏了这条。”",
+      "next": "c3_dt08"
+    },
+    "c3_dt08": {
+      "id": "c3_dt08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "吃完，诺瓦把空罐按大小摞好，罐口全朝同一边。铎兰擦干半边长椅就走，剩下一半水渍留在窗台，慢慢渗深。舷窗外沧澜转过一格，素月滑出窗框，又从另一头进来。",
+      "next": "c3_dt09"
+    },
+    "c3_dt09": {
+      "id": "c3_dt09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "薇拉把杯子搁回长椅，从背心口袋摸出白胶布，把右手中指松脱的一圈重新缠紧。胶布卷塞回去，两只手落回膝盖。她不说话，也不走，就坐着看行星慢慢转。",
+      "next": "c3_dt10"
+    },
+    "c3_dt10": {
+      "id": "c3_dt10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "廊里只剩两个人。舷窗下的加强肋把灯光切成一条一条，落在她偏大的灰蓝背心上。胸口那条旧姓名条洗得发白，认不出字。",
+      "next": "c3_dt11"
+    },
+    "c3_dt11": {
+      "id": "c3_dt11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“第三节最平，坐这儿。”薇拉拍了拍椅面，往里挪开半个人宽，“第四节有颗钉翘着，昨天硌了我一下。”",
+      "next": "c3_dt12"
+    },
+    "c3_dt12": {
+      "id": "c3_dt12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "你说好。舱廊静下来，只剩通风管的风声，还有远处水管里的流水声。她把脚往前挪了半寸，鞋跟踩上长椅下的横杆，肩膀松下来。",
+      "next": "c3_rl01"
+    },
+    "c3_rl01": {
+      "id": "c3_rl01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "交班前清点下船物品：空保温壶两只、购物单一张、修泵工具包一只、灰鸢备用销子四枚。伊芙娜逐项打勾，到销子那行停笔，问是不是从机库领的。铎兰说是，单子他签了。",
+      "next": "c3_rl02"
+    },
+    "c3_rl02": {
+      "id": "c3_rl02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉把杯子收进柜子，杯口朝上：“菜钱走公账，收据我带回来。进店先问清，再往下谈。”\n她捏了捏胶布卷：“这个今天省着用。上个月分掉小半卷，差点不够自己缠。”",
+      "next": "c3_rl03"
+    },
+    "c3_rl03": {
+      "id": "c3_rl03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "nova",
+      "text": "“那卷是铎兰送的。”诺瓦收起观测板，笑了一声，“你再往公账上记，他得翻半天箱子，找一张压根没开过的领用单。”",
+      "next": "c3_rl04"
+    },
+    "c3_rl04": {
+      "id": "c3_rl04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“原来是他送的。”薇拉翻到本子后半页，写下铎兰的名字，又添一行。\n合上本子，塞进救生背心内袋，隔着布按了按那卷胶布。",
+      "next": "c3_rl05"
+    },
+    "c3_rl05": {
+      "id": "c3_rl05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "廊灯按班次暗了一档。铎兰拎走空罐，边走边敲，敲到第三下，被走道那头的伊芙娜看了一眼，停了手。素月转到窗框正中，停两秒，滑了出去。",
+      "next": "c3_rl06"
+    },
+    "c3_rl06": {
+      "id": "c3_rl06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "ship_rail",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "夜里又换一轮班。有人端着空杯回住舱，有人拎着工具去接班，渡鸦号还吊在轨道上等。\n次日下午，港务按预约窗口点名。伊芙娜核完末遍时刻，听见“渡鸦号”三个字，才让各岗位备进近。",
+      "next": "c3_ap01"
+    },
+    "c3_ap01": {
+      "id": "c3_ap01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "主屏上的沧澜蓝得发亮，云带把蓝色割成几段，露出来的陆地全是硬的：岩脊、断口、浅色岩台，找不出一大片平地。晨昏线从左下斜切过去，半座城还亮着灯。",
+      "next": "c3_ap01_b"
+    },
+    "c3_ap01_b": {
+      "id": "c3_ap01_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "大气边缘在屏外亮成一条细线。穿过第一条云带时，船身轻轻颤，节奏均匀，像底下有人用指节敲桌沿。再往下，海面露出来：大片深蓝夹着几块浅色，从轨道上分不清是礁还是滩。",
+      "next": "c3_ap02"
+    },
+    "c3_ap02": {
+      "id": "c3_ap02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "右上角，素月缓缓越过云层，苍白表面散着大小环形山。沧澜只有这一颗卫星。航道图叠上去，几条人工航路绕着它走，在行星前交汇。",
+      "next": "c3_ap03"
+    },
+    "c3_ap03": {
+      "id": "c3_ap03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“素月，单卫星，无行星环，磁场正常。”诺瓦切到登陆说明，指尖点过一行行数据，“空气能呼吸，气压比舰里高一档。海况重，下海都穿救生背心，扣带互相检查一遍。”",
+      "next": "c3_ap04"
+    },
+    "c3_ap04": {
+      "id": "c3_ap04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "澜港从云缝里露出轮廓，沿海岸拉成长条，一头深水泊位，一头礁石。空港在城北，一条着陆带被海水围着，两侧排着低矮厂房和临海养殖槽。",
+      "next": "c3_ap04_b"
+    },
+    "c3_ap04_b": {
+      "id": "c3_ap04_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“一点零五个标准，比舰内重三成左右。”诺瓦盯着重力读数，“落地走慢点，别学铎兰跳舱门。他跳过，膝盖疼三天。”",
+      "next": "c3_ap05"
+    },
+    "c3_ap05": {
+      "id": "c3_ap05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉站在主屏右后方，离舷窗三步、战术台四步：“进港十一项。第七项要机组确认外骨骼损伤。”\n她顿了一下：“灰鸢挂架在死航线裂的那道口，我还没补报。”",
+      "next": "c3_ap06"
+    },
+    "c3_ap06": {
+      "id": "c3_ap06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "player",
+      "text": "“现在补。落地前写进清单，原因栏填挂载应力，把刚才的测量值附上。”",
+      "next": "c3_ap07"
+    },
+    "c3_ap07": {
+      "id": "c3_ap07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "warm",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“马上补。”她翻到第七项写两行，笔别回胸口，“挂载应力，测量值也附了。”",
+      "next": "c3_ap07_b"
+    },
+    "c3_ap07_b": {
+      "id": "c3_ap07_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_port_land",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "system",
+      "text": "港务频道：渡鸦号，着陆带二，进港航线清空，地面风速七级，阵风十一级，横风上限八级，允许进近。停了一拍，又补：泊位东侧第三排，机库备有两台吊车，用不用自定。",
+      "next": "c3_ap08",
+      "presentationScene": "planet_approach"
+    },
+    "c3_ap08": {
+      "id": "c3_ap08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "着陆带迎面压来：先见白色浪线，再见礁石被潮水泡出的黑，最后是一排排褪色混凝土框。起落架触地，船身一沉，舷窗外溅起大片浅水。这里重力更重，你扶着战术台站直，膝盖比平时费劲。",
+      "next": "c3_ap08_b"
+    },
+    "c3_ap08_b": {
+      "id": "c3_ap08_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "planet_approach",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "引导车从跑道旁开来，车顶黄灯闪烁。牵引杆接上，整艘船被拖着穿过水泥地，停进低矮机库之间。舷窗外，栈桥上晾着渔网，几个孩子边跑边回头看。",
+      "next": "c3_cy00"
+    },
+    "c3_cy00": {
+      "id": "c3_cy00",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "接舷手续、卸货单都办完，天色偏黄昏。街灯没亮，店里先亮；雨两小时前停了，屋檐还在滴水。伊芙娜把三小时地面时间写进排班：补给、修件、吃饭，各记各的单。三小时，一分不多给。",
+      "next": "c3_cy01"
+    },
+    "c3_cy01": {
+      "id": "c3_cy01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "港区街面湿着，雨停不久。矮房外墙管线成排，屋檐下没收的衣服往下滴水，一下一下打在装卸轨上。渡鸦号的人放了三小时地面时间。",
+      "next": "c3_cy01_b"
+    },
+    "c3_cy01_b": {
+      "id": "c3_cy01_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "街上照常过日子：空车一节节滑过装卸轨，路口热食车掀开锅盖，白汽糊掉半张招牌。小孩蹲在水沟边看了一会儿，起身走了。霜环外环见不着这个，船上更见不着。",
+      "next": "c3_cy02"
+    },
+    "c3_cy02": {
+      "id": "c3_cy02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "doran",
+      "text": "铎兰把单子拍进你手里，背面蹭着铜臂的油：“十八号栈房后那台民用泵，昨天烧了线圈。我答应今晚修出水。”\n他翻过纸：“这面是菜。看准了，膳食舱骂罐头骂了三天，零件都没它们难伺候。”",
+      "next": "c3_cy03"
+    },
+    "c3_cy03": {
+      "id": "c3_cy03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "薇拉落后你右侧半步，背着偏大的灰蓝救生背心，胸口还贴着前任主人的旧姓名条。她手指缩在袖口，白胶布缠到第二指节。看街跟看仪表一个路数：先看边，再看中间，最后才看人。",
+      "next": "c3_cy03_b"
+    },
+    "c3_cy03_b": {
+      "id": "c3_cy03_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "买菜单是三行手写字，中间一行被红笔圈了两圈：鱼干不要最便宜的。落款是膳食舱值班员，名字后头画了一只小锅。",
+      "next": "c3_cy04"
+    },
+    "c3_cy04": {
+      "id": "c3_cy04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“鲜菜四公斤，鱼干两公斤，鸡蛋十二个。”薇拉照着单子核一遍，“还得问能不能按周结。对方要是不肯，我就不问第二遍。我们那边这么教的。”",
+      "next": "c3_cy05"
+    },
+    "c3_cy05": {
+      "id": "c3_cy05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "街口头一家杂货铺，门口挂塑料帘，印着一条洗白的鱼。店里亮着灯，柜台摆玻璃罐，五十来岁的女人正擦秤盘，膝边趴着条老狗。",
+      "next": "c3_cy05_b"
+    },
+    "c3_cy05_b": {
+      "id": "c3_cy05_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "罐里是腌菜干货，封纸压着日期。墙上木牌写着今日价钱，三行里有一行划掉重写。门外空车滑过装卸轨，小铃铛响了一路。",
+      "next": "c3_cy06"
+    },
+    "c3_cy06": {
+      "id": "c3_cy06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉在柜台前站直，递出清单：“您好，渡鸦号下来的。要鲜菜四公斤、鱼干两公斤、鸡蛋十二个。”\n她顿了顿：“想问能不能按周结账。您不方便的话，我不再问第二遍。”",
+      "next": "c3_cy07"
+    },
+    "c3_cy07": {
+      "id": "c3_cy07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "抹布停在秤盘上。女店主看看她，又看看你，眉毛挑了起来。老狗抬了抬眼皮，配合地汪了一声，又趴回去。台秤指针晃两下，停在零位。",
+      "next": "c3_cy08"
+    },
+    "c3_cy08": {
+      "id": "c3_cy08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "等了一会儿，薇拉慢慢收回清单：“那……不打扰了。”\n手垂到身侧，她望你一眼，清单攥在指间，折回去一半又停住。",
+      "next": "c3_choice_market"
+    },
+    "c3_choice_market": {
+      "id": "c3_choice_market",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "女人把抹布搭上肩，目光在薇拉和你之间来回转，等谁先开口。",
+      "choices": [
+        {
+          "id": "c3_mk_rescue",
+          "label": "接话救场：按这条街的口气把话说圆，说船上的姑娘头回上街。",
+          "next": "c3_cy_a1",
+          "reaction": "女人笑出声，笑到一半自己咳了两下，回手就往秤上抓菜。她说头回上街都这样，她自己头回买菜，把整条街的价问了三遍。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_mk_rescue",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_mk_hold",
+          "label": "放手让她自己收尾：退到一边，让她按自己的方式谈完。",
+          "next": "c3_cy_b1",
+          "reaction": "薇拉看你一眼，把清单重新摊平。这回她照着店主的问话一条条答，答得慢，没再提第三条。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_mk_hold",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_mk_leave",
+          "label": "换一家。你折起清单，朝店主点头，带她掀帘出去。",
+          "next": "c3_cy_c1",
+          "reaction": "薇拉跟着出来，在帘外站定：“第二家铺子，一百二十米，步行两分钟。”她记得一点没错，说这话时眼睛还盯着脚边的水洼。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_mk_leave",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    "c3_cy_a1": {
+      "id": "c3_cy_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "女人边抓菜边问：哪条船，停多久，鸡蛋要不要挑大的。你一句她一句，秤盘越堆越高，最后她塞进两把干辣椒：“船上没这个，拿去试。”",
+      "next": "c3_cy_a2"
+    },
+    "c3_cy_a2": {
+      "id": "c3_cy_a2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉盯着秤盘，结账时接过两只袋子：“这些，一共多少？”\n问完抿了抿嘴，回头看你，把袋口攥得死紧。",
+      "next": "c3_cy_a3"
+    },
+    "c3_cy_a3": {
+      "id": "c3_cy_a3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "出了帘子，薇拉走到第二个路口才把袋子换手：“那两把辣椒，收据上没写。”\n她看你：“送我们的？回船怎么记？”",
+      "next": "c3_cy_a4"
+    },
+    "c3_cy_a4": {
+      "id": "c3_cy_a4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "doran",
+      "text": "铎兰从栈房那头过来，伸手接过袋子：“她送的。真要记，写我。”\n“这家雷姐，男人十六年前跑外环，回家趟数还没汛期多。下回来报一声船上下来的，她照样塞。”",
+      "next": "c3_cy_a5"
+    },
+    "c3_cy_a5": {
+      "id": "c3_cy_a5",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“雷姐。”薇拉念了一遍，低头看袋里多出的辣椒，“那下回，我带只空袋子来。”",
+      "next": "c3_cy_a6"
+    },
+    "c3_cy_a6": {
+      "id": "c3_cy_a6",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "三只袋子，你拎一只，她拎两只。街灯在湿路面亮起来，把一长串影子投在装卸轨上晃。",
+      "next": "c3_cy_a6_b"
+    },
+    "c3_cy_a6_b": {
+      "id": "c3_cy_a6_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "街对面有人收衣服，顺手关窗。雷姐把塑料帘拉下一半，狗钻出来跟了三步，自己折回去。",
+      "next": "c3_cy_b6_b"
+    },
+    "c3_cy_b1": {
+      "id": "c3_cy_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“鱼干四条。鸡蛋……不挑，照价来。”薇拉答完，站着等下一问。\n女店主把秤盘往前一推：“你这姑娘，问一句答一句，机器啊？”",
+      "next": "c3_cy_b2"
+    },
+    "c3_cy_b2": {
+      "id": "c3_cy_b2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉停半秒：“不是。抱歉，我头一回自己买鱼干。讲价一般从多少起？”\n她下意识举起清单，又压低，盯着店主等答案。",
+      "next": "c3_cy_b3"
+    },
+    "c3_cy_b3": {
+      "id": "c3_cy_b3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "女人看了她一会儿，把鱼干重数一遍，多添一条：“下回想买多少直接说，带钱来就行。”扎紧袋口，往柜台边一推：“拎这儿，底下沾水。”",
+      "next": "c3_cy_b4"
+    },
+    "c3_cy_b4": {
+      "id": "c3_cy_b4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "出了门，薇拉翻看多出的鱼干，标签印着店址和手写日期：“还多给一条。”\n她望向帘子：“我刚都准备走了，以为她会赶人。”",
+      "next": "c3_cy_b5"
+    },
+    "c3_cy_b5": {
+      "id": "c3_cy_b5",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "player",
+      "text": "“你后来直接问价，她就知道怎么接。”你说，“下回照样问。”",
+      "next": "c3_cy_b6"
+    },
+    "c3_cy_b6": {
+      "id": "c3_cy_b6",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "鱼干尖角从纸袋里戳出来，蹭着你的掌心。往回走，薇拉的步子变了，一路在数铺面，数到第七家自己停了。",
+      "next": "c3_cy_c4_b"
+    },
+    "c3_cy_b6_b": {
+      "id": "c3_cy_b6_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "到第二个路口，她把清单翻面，在最底下添了一行：下次带空袋子。写完折好，折痕压得很齐。",
+      "next": "c3_cy09"
+    },
+    "c3_cy_c1": {
+      "id": "c3_cy_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "第二家铺门口堆着空桶，柜台后的男人正给旧线圈缠胶布。你没提买菜，先说要找泵。男人手上停了半拍，抬头问你们船上有没有会看电容的。",
+      "next": "c3_cy_c2"
+    },
+    "c3_cy_c2": {
+      "id": "c3_cy_c2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉把两只袋子放门外，进去翻开线圈：“第三圈烧了。绕回去时得换个方向。”\n男人看她三秒，把改锥递了过来。",
+      "next": "c3_cy_c3"
+    },
+    "c3_cy_c3": {
+      "id": "c3_cy_c3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "线圈绕完，薇拉在裤子上擦干手，回头找你：“菜照平时价，比隔壁便宜。”\n她看一眼改锥：“这次先修东西才搭上话。下回我想先开口问人。”",
+      "next": "c3_cy_c4"
+    },
+    "c3_cy_c4": {
+      "id": "c3_cy_c4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "她把袋子分开：菜自己拎，鱼干给你，鸡蛋兜在怀里，两条胳膊收得很紧。",
+      "next": "c3_cy_c4_b"
+    },
+    "c3_cy_c4_b": {
+      "id": "c3_cy_c4_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "第二家铺门外的空桶积了半桶雨水，漂着一只塑料盖。你们走过时，男人在背后喊：下午还下雨，记得把桶收进屋。",
+      "next": "c3_cy09"
+    },
+    "c3_cy09": {
+      "id": "c3_cy09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "doran",
+      "text": "“北边矿站退下来的，退役单还挂着。”他挑出烧坏的线圈，铜线烧穿的洞比指甲盖还大，“两台新泵压在联合物资处等报关。这儿急着用水，只能买旧货回来修。”\n他捏着线圈摇头：“钱花两遍，干活还是这堆老铜线。”",
+      "next": "c3_cy10"
+    },
+    "c3_cy10": {
+      "id": "c3_cy10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "薇拉蹲下，把泵铭牌和旧线圈编号抄进小本子。她没吭声，抄完翻给你看：泵一个号，矿站退役单一个号，差一位数。",
+      "next": "c3_cy11"
+    },
+    "c3_cy11": {
+      "id": "c3_cy11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_v9_ch03_port_pump",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "doran",
+      "text": "铎兰装回线圈，合闸通电。泵吭哧两声，水上来了。他甩甩铜手指：“问谁修的，就说机库阿吉斯。”\n他压低声音：“也替我递句话，一〇七、一一二两台新泵卡在报关。有门路的，帮忙问问。”",
+      "next": "c3_cy12",
+      "presentationScene": "city"
+    },
+    "c3_cy12": {
+      "id": "c3_cy12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_v9_ch03_port_pump",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“这话留给谁听？”薇拉问。",
+      "next": "c3_cy12_v8_doran",
+      "presentationScene": "city"
+    },
+    "c3_cy14": {
+      "id": "c3_cy14",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "港区民政所设在码头后的老楼，门口牌子褪了色，写着户籍、婚姻、死亡登记三个窗口。第三个窗口今天只开半天，号牌发到四十一，刚叫到九。",
+      "next": "c3_cy15"
+    },
+    "c3_cy13_b": {
+      "id": "c3_cy13_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“手续问到了。”诺瓦翻开观测板，“旧档三档：公开凭船号，限船级找船长签字，封存要安全处批条。”\n她点第二栏：“六年前那次失踪在这一档。让伊芙娜签字，就能看。”",
+      "next": "c3_cy14"
+    },
+    "c3_cy15": {
+      "id": "c3_cy15",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "诺瓦在楼梯口等你们，观测板夹在腋下：“六年前霜环外环失踪备案，这里列了十一条。看这条。”\n她把屏幕递近：“薇拉·厄兰，二十四岁。备案职务栏写的是码头军需栈房资料员。”",
+      "next": "c3_cy16"
+    },
+    "c3_cy16": {
+      "id": "c3_cy16",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“查一〇七号矿站报关单，撞上了这个名字。”诺瓦合上观测板，“这页怎么翻出来的，我也存了档。问起来有原单可对。”",
+      "next": "c3_cy17"
+    },
+    "c3_cy17": {
+      "id": "c3_cy17",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "军需栈房在港区最深处：铁门、猫、外墙挂着一排旧缆绳。看门的姓石，六十出头，左手缺半根小指。你们进去时，他正把缆绳按号分三堆，动作慢，没一根分错。",
+      "next": "c3_cy18"
+    },
+    "c3_cy18": {
+      "id": "c3_cy18",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "石师傅抬眼看了薇拉一下，手里拆股的缆绳停住。低下头，拇指又顺着原绳股慢慢分开。",
+      "next": "c3_cy19"
+    },
+    "c3_cy19": {
+      "id": "c3_cy19",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "“六年前，军需栈房归外环管。”石师傅嗓子发干。他放下缆绳，右手小指抵着裤缝：“你们查哪条？”",
+      "next": "c3_choice_veteran"
+    },
+    "c3_choice_veteran": {
+      "id": "c3_choice_veteran",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "栈房铁门半开，外面的雨打在缆绳上，顺着绳股往下淌。薇拉站在你左后方，手缩在袖口里。",
+      "choices": [
+        {
+          "id": "c3_vt_front",
+          "label": "正面说来意：把薇拉的名字、编号和旧机组名单全摊到桌上。",
+          "next": "c3_cy_d1",
+          "reaction": "你说完，石师傅看了薇拉很久，才问：“这姑娘自己知道多少？”",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_vt_front",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_vt_ask",
+          "label": "先提报关单：用两台泵的单号开口，让他自己决定谈不谈人。",
+          "next": "c3_cy_e1",
+          "reaction": "石师傅把缆绳重新分三堆，分完第一堆才开口：“单号能查，人名也能查。前者不用问安全处，后者要。”",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_vt_ask",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "scarlet",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_vt_step",
+          "label": "让她自己问。你退到门口。",
+          "next": "c3_cy_f1",
+          "reaction": "薇拉上前半步，站到缆绳堆前。她看着石师傅，三秒后才开口。你留在她身侧，听她说完。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_vt_step",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    "c3_cy_d1": {
+      "id": "c3_cy_d1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "你把名字说出口：薇拉·厄兰，编号 AU-11。说完才发觉栈房静得能听清雨滴从缆绳落到水泥地上。",
+      "next": "c3_cy_d2"
+    },
+    "c3_cy_d2": {
+      "id": "c3_cy_d2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "石师傅转身进里屋。抽屉发涩，拉到第二次才开。他捧出个铁皮盒，盒漆只剩一角，掀开是一叠皮筋捆着的旧纸和一张硬卡。",
+      "next": "c3_cy_d2_b"
+    },
+    "c3_cy_d2_b": {
+      "id": "c3_cy_d2_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "里屋窄，墙上钉两层木架，摆着缆绳样品和旧账本。窗台一只无盖搪瓷缸，缸底留着茶渍圈。铁皮柜里除了文件图纸，还塞着一把不能用的量规。",
+      "next": "c3_cy_d3"
+    },
+    "c3_cy_d3": {
+      "id": "c3_cy_d3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "“她是我的领航。”石师傅把硬卡推过柜台，“六年前出事那天，我在地面。后来等到的，就这几样。”\n卡片上，年轻女人穿联合作训飞行服，左肩名字条整整齐齐。",
+      "next": "c3_cy_d4"
+    },
+    "c3_cy_d4": {
+      "id": "c3_cy_d4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "柜台玻璃压着水汽，硬卡边角卷了毛。照片里的女人黑短发参差，左颊垂一绺长发，灰绿眼睛，左瞳外缘一圈深色环。\n你抬头。柜台前这张脸连脖子右侧那颗小痣都落在同一处。雨檐滴水，没人先开口。",
+      "next": "c3_cy_d5"
+    },
+    "c3_cy_d5": {
+      "id": "c3_cy_d5",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉双手托着卡片，拇指卡在白边，指腹压出一道白印。\n“这不是我。”\n她盯了很久，檐水顺着门缝往里淌，才补上第二句：“我天天在镜子里见这张脸。可她的事，我一件都不知道。”",
+      "next": "c3_cy_d6"
+    },
+    "c3_cy_d6": {
+      "id": "c3_cy_d6",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "铁皮盒底压着一份发脆的复印件。死亡登记栏写得清楚：霜环外环，失踪，认定死亡，姓名薇拉·厄兰，年龄二十四，认定日期六年前十一月九日。\n石师傅抽出来，沿着柜台推过去，指尖在日期上点了点，示意薇拉收好。",
+      "next": "c3_cy_d7"
+    },
+    "c3_cy_d7": {
+      "id": "c3_cy_d7",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "石师傅从盒底摸出塑封袋，里面一只机械秒表，表盘停在 00:00，表壳右侧刻着姓名缩写。\n“空救生艇里捞的，捞上来就停了。”他捏着袋边，没松手，“一直留着。总想着她回来会找这块表。”",
+      "next": "c3_cy_d8"
+    },
+    "c3_cy_d8": {
+      "id": "c3_cy_d8",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_old_face_watches",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉解下颈绳上的秒表，搁到塑封袋旁，表壳磕在柜面上，轻轻一声。\n两只表同款，表盘都停在零位。她那只表壳空着，袋里那只右侧刻着姓名缩写。",
+      "next": "c3_cy_d9",
+      "presentationScene": "city"
+    },
+    "c3_cy_d9": {
+      "id": "c3_cy_d9",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_old_face_watches",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "vera_knows_fake_id",
+          "value": true
+        }
       ],
-      text: "渡鸦号在雨带上面入轨，等港务解除封航、跑道重新亮灯。三份没有签字的要求留在舰桥战术台上，磁扣压着各自的角。讨论结束，舰桥开始排下一班的值更；舷窗外面那颗苍白卫星转过去的时候，值班表上两个挨着的名字被排进了不同的班次。",
-      next: null
+      "text": "两只表并排搁在柜台上，表盘映着门外灰白的天光。雨声从门槛底下淌进来。\n石师傅的手压在裤缝上，指节绷得发白；薇拉盯着那张硬卡，眼皮没动一下。",
+      "next": "c3_cy10a",
+      "presentationScene": "city"
+    },
+    "c3_cy_e1": {
+      "id": "c3_cy_e1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "你把两台泵的单号抄在旧报纸边角：一〇七，一一二。退役单和报关单差了一位。\n石师傅低头对了两遍，把两个报角拼到一起，手指压住接缝，半天没挪。",
+      "next": "c3_cy_e2"
+    },
+    "c3_cy_e2": {
+      "id": "c3_cy_e2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "“报关单，明天我托人问。”石师傅把报角叠齐，掌心按在折痕上。\n他抬眼又看薇拉，声音沉了一格：“这张脸我认识。六年前，她死了。”",
+      "next": "c3_cy_e3"
+    },
+    "c3_cy_e3": {
+      "id": "c3_cy_e3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "他转身进里屋，捧出一只铁皮盒，抽屉涩得拉开两下才动。皮筋捆着旧纸和一张硬卡。\n卡上的人黑短发参差，左颊留一绺长发，灰绿眼睛，左瞳外缘一圈深环。硬卡塑封边已经泛黄。",
+      "next": "c3_cy_e4"
+    },
+    "c3_cy_e4": {
+      "id": "c3_cy_e4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "你离卡片两米，离柜台前那个活人半步。两米够看清五官，半步用不着看清。\n薇拉没动，手指在袖口里蜷紧，腕上的白胶布让灯照出一道亮。",
+      "next": "c3_cy_e5"
+    },
+    "c3_cy_e5": {
+      "id": "c3_cy_e5",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“她是哪天……”薇拉盯着卡片，又问一遍，“登记写的哪天？”\n石师傅说，六年前，十一月九日。\n她低声跟着念了一遍，嘴唇动了动，攥住袖口，指节顶起一层布。",
+      "next": "c3_cy_e6"
+    },
+    "c3_cy_e6": {
+      "id": "c3_cy_e6",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_old_face_watches",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "盒底塑封袋里躺着一只机械秒表，停在 00:00，表壳右侧刻着姓名缩写。\n薇拉解下颈绳上那只，并排放上柜台。同款两只，她那表壳干干净净，一个字没有。",
+      "next": "c3_cy_e7",
+      "presentationScene": "city"
+    },
+    "c3_cy_e7": {
+      "id": "c3_cy_e7",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_old_face_watches",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "vera_knows_fake_id",
+          "value": true
+        }
+      ],
+      "text": "石师傅把报角收进抽屉，回头将死亡登记复印件推过来：“这份拿去，原件留我这儿。”\n松手后又添一句：“她要问起我，就说小石。”",
+      "next": "c3_cy10a",
+      "presentationScene": "city"
+    },
+    "c3_cy_f1": {
+      "id": "c3_cy_f1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“我想查薇拉·厄兰，二十四岁，六年前在霜环外环失踪。能查到她当年的编号吗？我现在用 AU-11，是另一份档案。”\n她把抬起的手放回柜台边，站直，等石师傅答话。",
+      "next": "c3_cy_f2"
+    },
+    "c3_cy_f2": {
+      "id": "c3_cy_f2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "石师傅看了她很久，眼神从脸挪到袖口，又挪回来。铁皮盒拿出来时，他掌心在盖上停了一下才掀开。\n盒里一张硬卡、一叠旧纸、一只塑封袋。",
+      "next": "c3_cy_f3"
+    },
+    "c3_cy_f3": {
+      "id": "c3_cy_f3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "硬卡上的年轻女人黑短发参差，左颊垂一绺长发，灰绿眼睛，左瞳外缘一圈深环。\n死亡登记复印件写着：霜环外环，失踪，认定死亡，认定日期六年前十一月九日，年龄二十四。两张纸并排，照片和名字对得上。",
+      "next": "c3_cy_f4"
+    },
+    "c3_cy_f4": {
+      "id": "c3_cy_f4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉两手扣住柜台边沿：“我的报到文件上，也写着这个名字。”\n她抬眼，声音放轻：“我想知道她从前的事。您能讲讲吗？”",
+      "next": "c3_cy_f5"
+    },
+    "c3_cy_f5": {
+      "id": "c3_cy_f5",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_old_face_watches",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "石师傅把塑封袋推到她面前。里面的机械秒表停在 00:00，表壳右侧刻着姓名缩写。\n薇拉解下颈绳那只，并排放好。同款，她那只表壳无字，表带却磨得发亮。",
+      "next": "c3_cy_f6",
+      "presentationScene": "city"
+    },
+    "c3_cy_f6": {
+      "id": "c3_cy_f6",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_old_face_watches",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "vera_knows_fake_id",
+          "value": true
+        }
+      ],
+      "text": "“她是我的领航。这只刻字的，从空救生艇里找回来。”石师傅点了点塑封袋，又看另一只表，“你这只和她同款，怎么到你手里，我说不上来。”\n他把死亡登记复印件对折推来：“她的名字和日期，都在这上面。”",
+      "next": "c3_cy10a",
+      "presentationScene": "city"
+    },
+    "c3_cy10a": {
+      "id": "c3_cy10a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "雨小了。薇拉把复印件收进救生背心内袋，两只秒表装进同一只袋，袋口折了三折，隔着布按了按，站了一会儿。\n走到门口，她在门槛上蹭净鞋底的水，才迈上街。",
+      "next": "c3_cy11a"
+    },
+    "c3_cy11a": {
+      "id": "c3_cy11a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "诺瓦在街对面等着，观测板夹在腋下，两条细辫被雨气打湿：“登记和石师傅的话对得上。”\n她看了看薇拉，压低声音：“你和照片里的人是什么关系，这栏我先填不确定。还得往下查。”",
+      "next": "c3_cy12a"
+    },
+    "c3_cy12a": {
+      "id": "c3_cy12a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“先这么写吧。”薇拉把背心内袋按平，“她的事还有这些人记着。我的表从哪儿来，也得找。”",
+      "next": "c3_cy13a"
+    },
+    "c3_cy13a": {
+      "id": "c3_cy13a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "一只猫从栈房墙头跳下来，正落在两人中间，抖了抖身上的水，甩了薇拉一裤脚，走开了。\n街灯次第亮起，港区泡在湿橙色里，积水的车辙一条条反光。",
+      "next": "c3_cy14a"
+    },
+    "c3_cy14a": {
+      "id": "c3_cy14a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "出港区时，灰鸢的挂架已经修好，新销子比旧件粗一档。十八号栈房后那台泵还在抽水，响得人耳朵发麻，泵壳上印着刚才那只手的掌痕。",
+      "next": "c3_cy15a"
+    },
+    "c3_cy15a": {
+      "id": "c3_cy15a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "system",
+      "text": "港区广播：风暴带自东向西经过澜湾，预计后天傍晚进湾，海面风力升至九级，锚点浮标转入维护。\n停了两秒，电流响过一遍：作业窗口只留到风暴进湾前，夜航船一律推迟出港。",
+      "next": "c3_cy16a"
+    },
+    "c3_cy16a": {
+      "id": "c3_cy16a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "从今晚算，离风暴进湾还有两天。够把港区该核的字核完，再跑一趟台地。\n那座基站的备用电源还挂着，记录仪的时间戳是核对死航线第二段锚链的最后办法。眼下，这最后办法只剩唯一一趟。",
+      "next": "c3_cy17a"
+    },
+    "c3_cy17a": {
+      "id": "c3_cy17a",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "伊芙娜在栈房门口摊开地图，指节压住卷边：“台地来回四小时。今晚回船，天亮上坡。”\n她接通机库：“派重载车，把灰鸢和夜枭送北台地待命，天亮前到。我们开两辆改装车上去。”\n收起电台，她点向东岬：“今晚够绕一段海堤，到检修道就回船。去不去？”",
+      "next": "c3_choice_detour"
+    },
+    "c3_choice_detour": {
+      "id": "c3_choice_detour",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "地图摊在弹药箱上。东岬那条线是铅笔添的，轻得快要看不见；台地线印得清清楚楚。两条线在坡底旧堤口碰头。",
+      "choices": [
+        {
+          "id": "c3_dt_coast",
+          "label": "走东岬：今晚沿海堤绕一圈，明早再上坡。",
+          "next": "c3_co01",
+          "reaction": "伊芙娜把地图折起收好。走海堤到检修道就回船，车留在堤口；明早接上诺瓦，再同上台地。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_dt_coast",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "c3_dt_direct",
+          "label": "海堤先不去，明天七小时全留给台地。",
+          "next": "c3_dt_d1",
+          "reaction": "伊芙娜指腹在台地线上按了一下：“行，明天专跑这趟。风暴过后路基得断一半，该查的全查完再下来。”",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_dt_direct",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    "c3_dt_d1": {
+      "id": "c3_dt_d1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "钥匙抛过来，你抬手接住。“今晚回船，天亮出发。薇拉跟我一台，你和诺瓦一台。上去用短报，报编号。”\n她指尖在地图上敲了敲：“台地这趟七小时。路上想聊就聊，下坡以后该忙了。”",
+      "next": "c3_sf01"
+    },
+    "c3_co01": {
+      "id": "c3_co01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "东岬海堤上了年头，石板让海风磨得发涩，缝里钻出一层贴地草。太阳压在海面上，把石板烤成暖褐色。\n远处澜港的灯一盏盏亮起，在水线拉成白绳；出海渔船排队回湾，桅顶绿灯一颗接一颗，慢吞吞往家挪。",
+      "next": "c3_co02"
+    },
+    "c3_co02": {
+      "id": "c3_co02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "伊芙娜把改装车停在堤口检修道，从后座拎出两只保温壶，一只塞给你，一只夹在自己腋下。\n拧开盖，白汽扑脸，汤还烫嘴。味道照旧淡，淡得能照出人影，胜在热。",
+      "next": "c3_co03"
+    },
+    "c3_co03": {
+      "id": "c3_co03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "ivna",
+      "text": "“一千二百米，到那边堤口等我们。”伊芙娜喝口汤，被烫得眯了下眼，“我陪薇拉走慢点。”\n她望向远处灯火，声音低下来：“六年前我来这儿接过人。等到最后，没接着。”",
+      "next": "c3_co04"
+    },
+    "c3_co04": {
+      "id": "c3_co04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "你走前头。身后两串脚步一前一后，都不快。海风掀起薇拉背心的旧姓名条，啪地拍回去，又掀起。\n她的影子贴着石板缝往前挪，忽长忽短。",
+      "next": "c3_co04_b"
+    },
+    "c3_co04_b": {
+      "id": "c3_co04_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "堤下海水清得见底。退潮水洼里横着一只蟹，举着一只钳子跟石头较劲。薇拉在水洼边停了两秒，看了看，跟上来，什么也没说。",
+      "next": "c3_co05"
+    },
+    "c3_co05": {
+      "id": "c3_co05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "ivna",
+      "text": "伊芙娜把保温壶往石台上一搁，壶盖在石面上转了半圈：“背心右边鼓着一块，是那份复印件吧。”\n她放慢步子：“你准备交给谁？”",
+      "next": "c3_co06"
+    },
+    "c3_co06": {
+      "id": "c3_co06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "serious",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“还没想好交给谁。”薇拉隔着背心摸了摸内袋，“基廷核档，应该会要这张纸。交上去，名字那栏就得改成待核。”",
+      "next": "c3_co07"
+    },
+    "c3_co07": {
+      "id": "c3_co07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "serious",
+      "tone": "off_duty",
+      "speaker": "ivna",
+      "text": "伊芙娜隔着外套碰了碰锁骨下方：“锁骨底下那块板，编号 XR-03，是打进去的。”\n“有人替我在文件上划掉过那串编号。换成空白身份，任务更方便往我这儿派。那张纸，我到现在都记得。”",
+      "next": "c3_co08",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "know_xr03",
+          "value": true
+        }
+      ]
+    },
+    "c3_co08": {
+      "id": "c3_co08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "ivna",
+      "text": "“联合那边要你去档案室当面核对。人在编制里，往后每次出港都得加签一份身份确认表。我先把几条路讲给你。”",
+      "next": "c3_co09"
+    },
+    "c3_co09": {
+      "id": "c3_co09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "ivna",
+      "text": "“外环矿站可以找赤垣在澜港的接应线，先问货价。去了以后编号撤掉，也没担保人。”\n她收回手：“灰塔会开书面条件，给什么都有代价。再就是留船，这条最后一起算。”",
+      "next": "c3_co10"
+    },
+    "c3_co10": {
+      "id": "c3_co10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "serious",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉望着堤下水：“先等等。我想知道去了做什么，靠什么过日子，还有……什么时候能走。”\n她抬起头：“问清楚了我再选。”",
+      "next": "c3_co11"
+    },
+    "c3_co11": {
+      "id": "c3_co11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "ivna",
+      "text": "“好，我去要原文。”伊芙娜弯腰收保温壶，壶底磕了下石台，“每家一份。你自己逐条看，含糊的地方划出来，一起问。”",
+      "next": "c3_co11_b"
+    },
+    "c3_co11_b": {
+      "id": "c3_co11_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "堤上起风，带着咸味和一点鱼腥。远处港区亮成一片，灯串连到最靠海那排就断了，再过去是礁石，黑黢黢的，没灯。",
+      "next": "c3_co12"
+    },
+    "c3_co12": {
+      "id": "c3_co12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“那我等原文。”薇拉跟着走了几步，脚底蹭过一块松动的石板，忽然问，“六年前，你在这儿等的是谁？”",
+      "next": "c3_co12_b"
+    },
+    "c3_co12_b": {
+      "id": "c3_co12_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "堤上倒扣着一条小木船，船底积了一汪清水，映着半个天。伊芙娜望向回港的渔船，桅顶绿灯随浪一沉一浮。",
+      "next": "c3_co15"
+    },
+    "c3_co15": {
+      "id": "c3_co15",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "coast",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "回到堤口，天边乌云压得更低。伊芙娜把钥匙插进锁孔，回头看了眼后座两只空保温壶：“下回带一只就够。”\n你拉开车门，汤味还留在车里。",
+      "next": "v6_c3_coast_overnight"
+    },
+    "c3_sf01": {
+      "id": "c3_sf01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "天亮出发前，港务的过夜滞留费已经记上船账。基廷签的六小时许可昨晚到期，舰上照单认了。\n机库回话：重载车已把灰鸢和夜枭送上北台地。你们开两辆改装车上坡，轮胎咬着层状岩盘旋，上午的硬光斜切岩脊，云影跑得比车快。",
+      "next": "c3_sf01_b"
+    },
+    "c3_sf01_b": {
+      "id": "c3_sf01_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "车往上盘，港区在窗外一截截缩水。到第一个回头弯，底下露出渡鸦号：四百二十米旧船，海军蓝装甲，阶梯状方船头，三条侧开口开了一条，机库的灯亮在船腹里。",
+      "next": "c3_sf02"
+    },
+    "c3_sf02": {
+      "id": "c3_sf02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "旧基站在台地北侧，三座混凝土壳子半埋进岩里，顶上一根天线歪着，风一过就吱呀响。\n其中一座还挂着备用电源，指示灯每四秒亮一次，亮的时候，壳子里有细小的电流声跟着爬。",
+      "next": "c3_sf03"
+    },
+    "c3_sf03": {
+      "id": "c3_sf03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "诺瓦架起观察台，三条线接进接口，手指在数据卡上一敲：“记录仪还能用，时钟准。先对第二段锚链过点时间。”\n她调出两组数字：“算出偏移量，就能查那次改写用了哪套口令。”",
+      "next": "c3_sf04"
+    },
+    "c3_sf04": {
+      "id": "c3_sf04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“二十分钟。对不上就把东西拆回车里。”伊芙娜的声音从短报里压过来，背景全是风，“风暴到前要封路，别磨蹭。”\n她把车停在坡脚最平的岩面，熄火，靠着车门守。",
+      "next": "c3_sf05"
+    },
+    "c3_sf05": {
+      "id": "c3_sf05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_plateau_record",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "记录仪吐出的纸带上，第二段锚链过点时间比联合预测早了四分十一秒。\n诺瓦把纸带按在岩面，铅笔沿着两行数字划过去，两头对不上，中间空出一小截，沙粒正好填进去。",
+      "next": "c3_sf05_b",
+      "presentationScene": "surface"
+    },
+    "c3_sf05_b": {
+      "id": "c3_sf05_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_plateau_record",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "基站里积着细沙，门框被风磨出一道浅槽。墙上还留着值班表，最后一格停在六年前，字让太阳晒白了。\n记录仪缩在墙角，漆皮成片翘起，指示灯亮起来时，才给它添一点颜色。",
+      "next": "c3_sf06",
+      "presentationScene": "surface"
+    },
+    "c3_sf06": {
+      "id": "c3_sf06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_plateau_record",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“四分十一秒，对上了。”诺瓦用笔尖点住两行数字，“我们过点前，浮标编号被人改过。动手的人在这座基站留了校验码。”\n她调出旧记录：“机器认不出这串码，扔进异常项放了六年。今天倒给我们翻出来了。”",
+      "next": "c3_sf07",
+      "presentationScene": "surface"
+    },
+    "c3_sf07": {
+      "id": "c3_sf07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_plateau_record",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "player",
+      "text": "“抄下校验码，原件留在原位。”",
+      "next": "c3_sf08",
+      "presentationScene": "surface"
+    },
+    "c3_sf08": {
+      "id": "c3_sf08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_plateau_record",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "anchor_key_fragment_2",
+          "value": true
+        }
+      ],
+      "text": "“好了，四行。”诺瓦把校验码抄在纸带背面，笔尖一顿，添了两个字：不确定。\n“这格归操作人，查到再填。有人动过手脚，这条已经对上了。”",
+      "next": "c3_sf09",
+      "presentationScene": "surface"
+    },
+    "c3_sf09": {
+      "id": "c3_sf09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "指示灯第四次亮。诺瓦从维护口拆下外部记录接口，拧紧螺丝，盖好板，把线一圈圈卷起。\n“昨天在栈房，她一直盯着照片。”她手上的动作慢下来，“报告还得填她的反应。我写了几笔，又划掉。”",
+      "next": "c3_sf09_b"
+    },
+    "c3_sf09_b": {
+      "id": "c3_sf09_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "基站还留着一组旧电量记录：六年前十一月八日夜到九日凌晨，主电源连断四次。纸边泡过水，末行只剩半截：二十三时四十七分，外部请求接入，来源未登记。\n诺瓦照抄下来，在旁边打了个问号。",
+      "next": "c3_sf10"
+    },
+    "c3_sf10": {
+      "id": "c3_sf10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "player",
+      "text": "“那就先不写。空着。”",
+      "next": "c3_sf11"
+    },
+    "c3_sf11": {
+      "id": "c3_sf11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“空着他们还会退回来，让我补读数。”诺瓦合上观测板，扣好搭扣，“先写不确定，留着以后查。”\n她收好笔：“这段就到这儿。再聊，我又得添一份接触说明。”",
+      "next": "c3_sf12"
+    },
+    "c3_sf12": {
+      "id": "c3_sf12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "风掀起纸带尾，诺瓦拿记录仪压住，从背包里掏出三块压缩饼和两个水袋：“船上的饭点赶不上。饼还热，趁早吃。”\n饼咸得发苦，你咽两口就拧水袋。三个人挤在基站背风处，把最后一块掰成三份，渣子落在膝盖上。",
+      "next": "c3_sf13"
+    },
+    "c3_sf13": {
+      "id": "c3_sf13",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉吃完自己那份，把纸角上的碎渣拢进掌心：“铎兰上次拿汤泡这个，软得多。”\n她捏着剩下一点饼边，认真发问：“我照时间泡，怎么总比他的硬？”",
+      "next": "c3_sf13_b"
+    },
+    "c3_sf13_b": {
+      "id": "c3_sf13_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "基站背风侧有块平岩，坐上去正好挡风。台下是一整片海，云影一块接一块掠过水面。\n风里带着晒干草的气味，还有石头被太阳烤热后的干热。",
+      "next": "c3_sf14"
+    },
+    "c3_sf14": {
+      "id": "c3_sf14",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "nova",
+      "text": "诺瓦笑出了声：“他那会儿正跟人吵架，早泡过头了。下回你也找个人吵，吵完保准软。”\n她掰了半块饼塞进嘴里，冲薇拉扬了扬下巴。",
+      "next": "c3_sf15"
+    },
+    "c3_sf15": {
+      "id": "c3_sf15",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "诺瓦去拆观察台，薇拉留在背风处没动。她把纸袋叠成方形，压在一块小石头下，望向台地外的海。\n云影从她脸上滑过，又慢慢折回来。",
+      "next": "c3_sf16"
+    },
+    "c3_sf16": {
+      "id": "c3_sf16",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“有件事想问你。”她把手放在膝头，转过脸来，“等任务结束，你最想做什么？”",
+      "next": "c3_choice_plateau"
+    },
+    "c3_choice_plateau": {
+      "id": "c3_choice_plateau",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "薇拉望着你，等一个回答。坡下，伊芙娜的车灯亮了一下又灭，短报跟着响起来。",
+      "choices": [
+        {
+          "id": "c3_pl_ship",
+          "label": "“我要这艘船完整地飞出去。船在，人才有地方站。”",
+          "next": "c3_sf_a1",
+          "reaction": "她说记下了，又追问半句：船完整以后呢？你一时没答上，她没催，等你拧好水袋盖，还在等。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_pl_ship",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_pl_truth",
+          "label": "“我要那条航线明天还亮着。谁的名字写在上面无所谓，灯不能灭。”",
+          "next": "c3_sf_b1",
+          "reaction": "她慢慢点头，目光越过你，落在远处浮标上。铅笔在本子上划了两下，把这句话记了下来。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_pl_truth",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            },
+            {
+              "type": "standing",
+              "who": "scarlet",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_pl_crew",
+          "label": "“我想我们五个往后还能坐在一起吃饭。”",
+          "next": "c3_sf_c1",
+          "reaction": "薇拉把目光从坡下车灯收回来，停在你脸上。“五个……”她轻声念了一遍，嘴唇动了动，低头把水袋的盖子拧紧。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_pl_crew",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            },
+            {
+              "type": "trust",
+              "who": "ivna",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    },
+    "c3_sf_a1": {
+      "id": "c3_sf_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“船完整以后呢？”\n你想了想，说要看下个月航线通不通，眼下没定。\n薇拉把水袋往你这边挪了挪：“那我下个月再问。到时得想出一件。”",
+      "next": "c3_sf17"
+    },
+    "c3_sf_b1": {
+      "id": "c3_sf_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉望向海上浮标：“灯亮着，后头的船就能照这条路走。”\n她转回来，头发被风吹到嘴边：“我也想它们回来。明天这时候，再看看。”",
+      "next": "c3_sf17"
+    },
+    "c3_sf_c1": {
+      "id": "c3_sf_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "“你、伊芙娜、铎兰、诺瓦……还有我。”薇拉轻轻呼出一口气，“原来你说的是我们五个。”\n她把水袋放回你手边：“吃饭给我留个位子。靠着你坐就行。”",
+      "next": "c3_sf17"
+    },
+    "c3_sf17": {
+      "id": "c3_sf17",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉摸到背心内袋里折了三折的复印件，手停在那儿：“还有件事。我到底怎么来的？”\n“来澜港以前，我照手册做，连首页的名字都没怀疑。现在翻开，就想起那张照片。”",
+      "next": "c3_sf18"
+    },
+    "c3_sf18": {
+      "id": "c3_sf18",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "player",
+      "text": "“挂耳快撑不住时，是你报的左手位置。我照你说的收推力，才把人接回来。这些事，我记着。”",
+      "next": "c3_sf19"
+    },
+    "c3_sf19": {
+      "id": "c3_sf19",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "warm",
+      "tone": "off_duty",
+      "speaker": "vera",
+      "text": "薇拉把水袋递给你，双手放平在膝上，坐了一会儿才掏出本子。\n“那我把这件事写在第一页。”她翻到记名字的位置，笔尖顿了顿，“以后翻开先看见它。”",
+      "next": "c3_sf20"
+    },
+    "c3_sf20": {
+      "id": "c3_sf20",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "坡下传来两声短报：风暴提前。你们收起观察台，回望北侧基站。指示灯照旧每四秒亮一次，岩面上的沙粒被风吹得乱跑。",
+      "next": "c3_sf20_b"
+    },
+    "c3_sf20_b": {
+      "id": "c3_sf20_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "surface",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "收线时，诺瓦把纸带卷进筒，筒口封了两道胶带。薇拉折起椅子，靠基站墙站了一会儿。\n台地边，西边的云压过来，把远海切成明暗两块。",
+      "next": "c3_lb01"
+    },
+    "c3_lb01": {
+      "id": "c3_lb01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "system",
+      "text": "港务广播：北侧海面发现不明浮体，七到九具，正朝岸线释放小型无人机。港区居民即刻向东侧高处疏散。\n广播重复第二遍，电流杂音盖住了最后两个字。",
+      "next": "c3_lb02"
+    },
+    "c3_lb02": {
+      "id": "c3_lb02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "ivna",
+      "text": "伊芙娜一把拉开车门：“灰鸢、夜枭，从台地直接起飞。母舰在浅海外，无人机在抢北侧三座基站。”\n她手指戳向坡下：“那是这一带唯一高点。让它们占住，整个澜湾锚点都会被接成中继站。”",
+      "next": "c3_lb03"
+    },
+    "c3_lb03": {
+      "id": "c3_lb03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "ivna",
+      "text": "“港区建筑禁射。看清目标再开火，追到浅海线就停，外海有母舰火力。”\n伊芙娜摔上车门：“我守坡下短波中继，你带两机打。频道不关。”",
+      "next": "c3_lb04"
+    },
+    "c3_lb04": {
+      "id": "c3_lb04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "灰鸢从北侧岩面跃起，推进器喷口扫得碎石四散。左肩异色板在硬光里闪了一下。\n夜枭咬在右后方，两片侦测翼半展，探测臂下压，贴着岩脊掠过。",
+      "next": "c3_lb05"
+    },
+    "c3_lb05": {
+      "id": "c3_lb05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“第一组六台，高一百二，速度七十。北偏东十七度！”\n薇拉盯死前排：“全飞基站。这点载荷打不穿混凝土。它们冲天线来的。”",
+      "next": "c3_lb06"
+    },
+    "c3_lb06": {
+      "id": "c3_lb06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "player",
+      "text": "“先切第一组。你压高度，把航线往东逼；我从北面兜。”",
+      "next": "c3_lb07"
+    },
+    "c3_lb07": {
+      "id": "c3_lb07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“收到。”夜枭压到一百米以下，贴岩脊横切。第一组被迫东抬，队形拉成斜线。\n灰鸢从排头切进去，首台打着旋栽在岩地，碎片崩出老远。",
+      "next": "c3_lb08",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_antenna_defense",
+          "forbids": [
+            "c3_lb_harbor",
+            "c3_lb_split"
+          ]
+        }
+      ],
+      "presentationScene": "landbattle"
+    },
+    "c3_lb08": {
+      "id": "c3_lb08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "第二组从海面冒头，飞得极低，贴着防潮堤顶刮过来。尘土罩住整条堤面，货轨上一节空车厢被掀翻，滚下坡，砸在礁石上变了形。",
+      "next": "c3_lb09"
+    },
+    "c3_lb09": {
+      "id": "c3_lb09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“第二组八台，两段式！前段打天线，后段扑关节。”\n薇拉转动探测头：“引信认金属。我收起右侧探测臂，从侧面报距离。”",
+      "next": "c3_choice_firefight"
+    },
+    "c3_choice_firefight": {
+      "id": "c3_choice_firefight",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "基站屋顶只剩两根天线。第二组压到坡脚上方六十米，队形从中间断开，一截扑天线，一截绕侧后。",
+      "choices": [
+        {
+          "id": "c3_lb_antenna",
+          "label": "先保基站：两截都拦在北坡外，天线一根不丢。",
+          "next": "c3_lb_a1",
+          "reaction": "夜枭横到北坡上空，长焦逐个咬住第二截，引信距离一个接一个往外蹦。灰鸢在岩面急转两次，硬把两截顶回去。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_lb_antenna",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            },
+            {
+              "type": "standing",
+              "who": "concord",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_lb_harbor",
+          "label": "先保港区：放弃基站天线，把机群引到空滩再打。",
+          "next": "c3_lb_b1",
+          "reaction": "你把战线往东拉，天线挨了头一轮。基站屋顶腾起白烟，港区疏散车队正好穿过堤口，一辆没停。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_lb_harbor",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "scarlet",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_lb_split",
+          "label": "两台分头：你去港区上空，夜枭守基站。",
+          "next": "c3_lb_c1",
+          "reaction": "“我守基站。”夜枭掉头横到天线前。薇拉连报三遍引信距离，第三遍有几个数字挤在同一口气里。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_lb_split",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            },
+            {
+              "type": "trust",
+              "who": "ivna",
+              "amount": -1
+            }
+          ]
+        }
+      ]
+    },
+    "c3_lb_a1": {
+      "id": "c3_lb_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "第一截打散在两座基站之间，第二截被逼到岩脊后。灰鸢左肩擦过一块碎片，替换件添了新印，没裂。\n两根天线都在，指示灯照旧每四秒亮一次。",
+      "next": "c3_lb10",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_antenna_defense",
+          "requires": [
+            "c3_lb_antenna"
+          ],
+          "forbids": [
+            "c3_lb_harbor",
+            "c3_lb_split"
+          ]
+        }
+      ],
+      "presentationScene": "landbattle"
+    },
+    "c3_lb_b1": {
+      "id": "c3_lb_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "一根天线被打掉，基站屋顶腾起白烟，转眼散进风里。你把整群无人机引到空滩，在湿沙上逐架击落，机体砸进浅水，溅起一排排水柱。",
+      "next": "c3_lb10",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_empty_beach_intercept",
+          "requires": [
+            "c3_lb_harbor"
+          ],
+          "forbids": [
+            "c3_lb_antenna",
+            "c3_lb_split"
+          ]
+        }
+      ],
+      "presentationScene": "landbattle"
+    },
+    "c3_lb_c1": {
+      "id": "c3_lb_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "灰鸢赶到港区上空，第二组已经分三段：一段扑天线，一段扑码头，一段低空盘旋。你截住码头那段，装卸轨被掀掉两节。\n基站通讯没断，探测臂报数隔几秒来一次，越报越短。",
+      "next": "c3_lb10",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_split_harbor",
+          "requires": [
+            "c3_lb_split"
+          ],
+          "forbids": [
+            "c3_lb_antenna",
+            "c3_lb_harbor"
+          ]
+        }
+      ],
+      "presentationScene": "landbattle"
+    },
+    "c3_lb10": {
+      "id": "c3_lb10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“西侧又来！”薇拉喘了口气，声音发紧，“第三组九台，贴水面，正往港区拐。车队就在前头！”",
+      "next": "c3_lb11"
+    },
+    "c3_lb11": {
+      "id": "c3_lb11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "ivna",
+      "text": "伊芙娜短波切进来，浪声盖过半句：“车队过西堤口还要八分钟。渡鸦号在锚地，这儿开不了火。”\n“港务派了两条渔政艇，火力扛不住。灰鸢、夜枭，接住这波。”",
+      "next": "c3_lb12"
+    },
+    "c3_lb12": {
+      "id": "c3_lb12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "player",
+      "text": "“灰鸢下去。夜枭留高处看水线，把浮体位置喂给渔政艇。”",
+      "next": "c3_lb13"
+    },
+    "c3_lb13": {
+      "id": "c3_lb13",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“夜枭三百米，红外开。浮体七个，水下还藏两个。”\n位置送进渔政频道：“第一艘注意右舷，七十米，有东西在动！往那边压会撞上。”",
+      "next": "c3_lb14"
+    },
+    "c3_lb14": {
+      "id": "c3_lb14",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "灰鸢落在西堤口外的湿沙上，脚陷进去半米。堤面上车队头灯一串接一串东移，尾车还拖在浪线后头。",
+      "next": "c3_lb14_b"
+    },
+    "c3_lb14_b": {
+      "id": "c3_lb14_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_dyke_evacuate",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "沙水还在脚边翻，第一台无人机已经冲出浪线：速度七十，高度不到二十米，直扑尾车。\n你横撞过去，把它按进浅水。第二台从侧面咬来，碎片敲在胸甲上，闷响。",
+      "next": "c3_lb15",
+      "presentationScene": "landbattle"
+    },
+    "c3_lb15": {
+      "id": "c3_lb15",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "shot_c3_dyke_evacuate",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“左膝外侧磕破，我自己的。”薇拉吸了口气。刚才急横切，座舱肘护板甩到最外，膝盖撞上操纵台下横梁。\n“脚踏还能踩，我接着报。”夜枭稳住高度，探测臂仍追着水线。",
+      "next": "c3_lb16",
+      "presentationScene": "landbattle"
+    },
+    "c3_lb16": {
+      "id": "c3_lb16",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "ivna",
+      "text": "“车队过堤口了。灰鸢撤出浪线，夜枭接一下！”伊芙娜的声音压过电流，“残敌交渔政艇。大浮体打不动，先拖住。”",
+      "next": "c3_lb17"
+    },
+    "c3_lb17": {
+      "id": "c3_lb17",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "灰鸢退出浪线时，右腿液压响了一声，不重，却听得清。\n夜枭落地没用右腿承重，先拿左机械手撑住堤面，再慢慢放平右腿。右腿外侧接口箱离地只隔一层沙。",
+      "next": "c3_lb18"
+    },
+    "c3_lb18": {
+      "id": "c3_lb18",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "landbattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“夜枭接口箱有划痕，还能用。”薇拉切到灰鸢读数，声音绷直，“你右腿液压低百分之十四。得收，再打撑不住。”",
+      "next": "c3_sb01"
+    },
+    "c3_sb01": {
+      "id": "c3_sb01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "system",
+      "text": "港务广播：两艘母舰级浮体进入澜湾西口，正向近海释放大型无人机。所有渔船、运输船撤向东侧水道。\n末尾编号念得飞快，念完直接切警报音。",
+      "next": "c3_sb02"
+    },
+    "c3_sb02": {
+      "id": "c3_sb02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "ivna",
+      "text": "“西口还有十七条撤离船，最大一条四十六人。”伊芙娜短波里混着浪声，“渡鸦号近防炮只能护水道，够不到西口。你们两台过去，把船接进来！”",
+      "next": "c3_sb03"
+    },
+    "c3_sb03": {
+      "id": "c3_sb03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“水深二十三米，浮体吃水九米，能逼上浅堆。”薇拉报得飞快，“风浪九级，低过三十米会被浪遮住。得留一台在高处看。”",
+      "next": "c3_sb04"
+    },
+    "c3_sb04": {
+      "id": "c3_sb04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "player",
+      "text": "“你守高处。灰鸢下去。”",
+      "next": "c3_sb05"
+    },
+    "c3_sb05": {
+      "id": "c3_sb05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“等等。灰鸢右腿液压低百分之十四，掠海那段得单腿承重，落地一软就是一堆废铁。”薇拉抢进频道，背景里浪声砸得麦克风发闷，“夜枭推力小，右腿完好。低处我下，更稳。”",
+      "next": "c3_sb05_b"
+    },
+    "c3_sb05_b": {
+      "id": "c3_sb05_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "两艘渔政艇掐灭航灯，只剩桅顶一颗绿灯，贴着堤脚往西口蹭。浪把船身掀歪，又硬推回来。灰鸢吊在五十米高处，探照灯压低，在船队前头的水面剖开一条窄亮线。",
+      "next": "c3_choice_sea"
+    },
+    "c3_choice_sea": {
+      "id": "c3_choice_sea",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "西口水道，十七条船挤成两列，船帮贴船帮。浪一抬，最高的那条甲板上全是人，雨衣、麻袋、孩子，谁都没地方退。",
+      "choices": [
+        {
+          "id": "c3_sea_swap",
+          "label": "改令：夜枭压低浮体，灰鸢上高位带船队。",
+          "next": "c3_sb_a1",
+          "reaction": "“收到，低处归我。”夜枭擦着灰鸢座舱掠过，右探测臂收紧，两片侦测翼哗地展开，机头扎向浪线。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_sea_swap",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "c3_sea_push",
+          "label": "按原令：灰鸢下去，右腿的账回头再算。",
+          "next": "c3_sb_b1",
+          "reaction": "“夜枭上高位。”薇拉把机体拔到四百米，浮体一转，报数追着浪头砸下来。全是方位、距离、角度，半句废话没有。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_sea_push",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "concord",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "c3_sea_both",
+          "label": "两台一起下：一台拦浮体，一台贴船队。",
+          "next": "c3_sb_c1",
+          "reaction": "两台机体同时压进浪线。伊芙娜在短波里静了两秒，只回一句“知道了”，转头下令渔政艇全灯熄灭。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "c3_sea_both",
+              "value": true
+            },
+            {
+              "type": "trust",
+              "who": "vera",
+              "amount": 1
+            },
+            {
+              "type": "trust",
+              "who": "ivna",
+              "amount": -1
+            }
+          ]
+        }
+      ]
+    },
+    "c3_sb_a1": {
+      "id": "c3_sb_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "夜枭一头扎进西口，第一排浪从机腹劈开，水顺着两片侦测翼甩成两道白幕。左手标准机械手扣住第一艘浮体的试射口，硬按进水里。第二艘刚要转舵，灰鸢从高处砸下来，一记打飞它的转向桨。",
+      "next": "c3_sb_a2",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_sea_nightowl",
+          "requires": [
+            "c3_sea_swap"
+          ],
+          "forbids": [
+            "c3_sea_push",
+            "c3_sea_both"
+          ]
+        }
+      ],
+      "presentationScene": "seabattle"
+    },
+    "c3_sb_a2": {
+      "id": "c3_sb_a2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“第一艘哑了。第二艘正往浅堆冲！”薇拉的声音被浪头拍碎，又顶回来，“它想搁浅当炮台。推回深水，还是放它上去？”",
+      "next": "c3_sb_a3",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_sea_nightowl",
+          "requires": [
+            "c3_sea_swap"
+          ],
+          "forbids": [
+            "c3_sea_push",
+            "c3_sea_both"
+          ]
+        }
+      ],
+      "presentationScene": "seabattle"
+    },
+    "c3_sb_a3": {
+      "id": "c3_sb_a3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "player",
+      "text": "“让它搁。上了浅堆它自己下不来，省得现在跟它耗。”",
+      "next": "c3_sb_a4",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_sea_nightowl",
+          "requires": [
+            "c3_sea_swap"
+          ],
+          "forbids": [
+            "c3_sea_push",
+            "c3_sea_both"
+          ]
+        }
+      ],
+      "presentationScene": "seabattle"
+    },
+    "c3_sb_a4": {
+      "id": "c3_sb_a4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "第二艘浮体一头拱上浅堆，船身歪过三十度，试射口朝天，抬都抬不起来。夜枭撤到它头顶，右腿贴着水面两米转向，外侧接口箱底刮过礁石，火星刚溅出来就被浪吞了。",
+      "next": "c3_sb06"
+    },
+    "c3_sb_b1": {
+      "id": "c3_sb_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "灰鸢扎进浪线，右腿每蹬一次都比左腿慢半拍。第一艘浮体的试射口被打哑，代价是右膝液压管崩开一道口，橙色油膜贴着浪尖铺出去。第二艘被硬顶出西口，掉头往深海里逃。",
+      "next": "c3_sb_b2"
+    },
+    "c3_sb_b2": {
+      "id": "c3_sb_b2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“灰鸢右腿漏油。还能飞，落地那条腿会软。”\n薇拉紧跟着报点：“堤口西侧二十米硬岩，东侧四十米湿沙。沙会陷，岩会滑。选一个，我盯着。”",
+      "next": "c3_sb_b3"
+    },
+    "c3_sb_b3": {
+      "id": "c3_sb_b3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "player",
+      "text": "“湿沙。陷进去我认。”",
+      "next": "c3_sb_b4"
+    },
+    "c3_sb_b4": {
+      "id": "c3_sb_b4",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "灰鸢砸在堤口东侧四十米的湿沙上，右腿一沉，机身朝右猛歪。你拿左臂插进沙里撑住，硬把机体顶正。浪从背后扑上来，埋过膝盖，又哗地退走。",
+      "next": "c3_sb06",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_sea_graykite",
+          "requires": [
+            "c3_sea_push"
+          ],
+          "forbids": [
+            "c3_sea_swap",
+            "c3_sea_both"
+          ]
+        }
+      ],
+      "presentationScene": "seabattle"
+    },
+    "c3_sb_c1": {
+      "id": "c3_sb_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "两台机体同时压进浪线。灰鸢在第一艘浮体上撕开口子；夜枭绕到第二艘侧后，左手标准机械手扣死转向桨，连轴座一起扳歪。\n交错时，机械手擦着灰鸢右肩甲上方过去，间距不到一米。",
+      "next": "c3_sb_c2"
+    },
+    "c3_sb_c2": {
+      "id": "c3_sb_c2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "serious",
+      "tone": "combat",
+      "speaker": "vera",
+      "text": "“你右肩上方，一米。”薇拉的报位追着手臂走，“保持，我过得去。”\n右臂探测臂锁着灰鸢机背，直到两机错开才松开。",
+      "next": "c3_sb_c3"
+    },
+    "c3_sb_c3": {
+      "id": "c3_sb_c3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "身后，两列船队一艘接一艘挤过西口。最大的那条装了四十六个人，甲板上有人朝机体抬了抬手。没喊，喊了也听不见。",
+      "next": "c3_sb06",
+      "sceneIf": [
+        {
+          "scene": "shot_c3_sea_both",
+          "requires": [
+            "c3_sea_both"
+          ],
+          "forbids": [
+            "c3_sea_swap",
+            "c3_sea_push"
+          ]
+        }
+      ],
+      "presentationScene": "seabattle"
+    },
+    "c3_sb06": {
+      "id": "c3_sb06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "narration",
+      "text": "渡鸦号近防炮在水道两侧点出两串短射，最后三台无人机冒着黑烟栽进海里。十七条船全部穿过西口，计时十一分钟。最后一盏尾灯沉进雨幕，港务才把警报降下一档。",
+      "next": "c3_sb07"
+    },
+    "c3_sb07": {
+      "id": "c3_sb07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "seabattle",
+      "expression": "neutral",
+      "tone": "combat",
+      "speaker": "ivna",
+      "text": "“两台都回港区。”伊芙娜压着频道底噪，“你陪薇拉去医务舱，让军医看左膝。现在就去，别在机库磨蹭。”",
+      "next": "c3_rp01"
+    },
+    "c3_rp01": {
+      "id": "c3_rp01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "hangar",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "两台机体一前一后落进港区北侧维护位，冲掉沙盐，从尾坡道滑进渡鸦号机库，锁死检修位。灰鸢右腿液压管整根换新；夜枭外壳多了两道划痕，右腿外侧接口箱糊着细沙，壳体没变形。薇拉下梯时左脚先落，右腿一软，手扶住栏杆才没跪。医务兵在操作台边清创上药，缠两圈绷带。她坐台沿，没让人扶。",
+      "next": "c3_rp02"
+    },
+    "c3_rp02": {
+      "id": "c3_rp02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "hangar",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "doran",
+      "text": "铎兰端来一锅面，锅盖蒙着赭红布巾：“昨天的老汤，刚下的面。自己拿碗，捞慢了就等着吃面坨。”\n锅往折叠桌上一墩：“晚班那份留了，回去灶上热，别把锅烧干。我刚刷的。”",
+      "next": "c3_rp03"
+    },
+    "c3_rp03": {
+      "id": "c3_rp03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "hangar",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "四个人挤在折叠桌边分面。碗不够，薇拉拿自己那只呼号杯凑合，热汤一冲，面在杯底缩成一小团。她吃得很慢，嚼一口，撒一点盐，再嚼一口，眼睛盯着杯沿，跟上工一样较真。",
+      "next": "c3_rp04"
+    },
+    "c3_rp04": {
+      "id": "c3_rp04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "hangar",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "nova",
+      "text": "“停，第三回了。再倒下去，这锅面只能兑水喝。”诺瓦伸手把盐罐抄走，“给我吧，你负责吃，我负责让它能吃。”",
+      "next": "c3_rp04_v8_vera"
+    },
+    "c3_rp05": {
+      "id": "c3_rp05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "hangar",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "speaker": "narration",
+      "text": "吃完谁也没急着起身。伊芙娜把明天的安排压在桌角：天亮前试灰鸢液压，白天照汛前检修单把两台机体过一遍，天黑前签完该签的字。薇拉洗净自己的杯子，倒扣架上，端着药盒去医务舱换药，路过时顺手按灭三盏顶灯。",
+      "next": "c3_q101"
+    },
+    "c3_q101": {
+      "id": "c3_q101",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "船靠进港区三号泊位，舷梯外一排夜灯泡在雨里。回船已经夜里十一点，机库两台机体都锁好了，换下的灰鸢右腿液压管搁在支架上，还滴着油。薇拉膝外的擦伤在维护位处理过，这会儿一个人待在医务舱，重新缠了两圈绷带，药盒放回原处，标签朝外。医务舱只亮里侧一盏灯，走道灯压到夜间一半。",
+      "next": "c3_q101_b"
+    },
+    "c3_q101_b": {
+      "id": "c3_q101_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "夜班照旧清货舱、查过夜机位，舰桥每两小时记一次航况。伊芙娜在战斗记录末尾补了几笔：灰鸢右腿液压管已换，夜枭接口箱正常；一人擦伤，已处理。写完，她合上夹板，把笔卡回槽里。",
+      "next": "c3_q102"
+    },
+    "c3_q102": {
+      "id": "c3_q102",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "薇拉把一只旧袋子搁上桌，抽出两张纸摊平：一张硬卡翻拍，石师傅只准她拍一次；一张死亡登记复印件。两张并排摆正，两根手指压在纸角，指节发白。",
+      "next": "c3_q103"
+    },
+    "c3_q103": {
+      "id": "c3_q103",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "你停在医务舱门口，脚没迈进去。她既没让开，也没赶人，低头盯着那张翻拍照片：参差的黑色短发，左颊垂下一绺长发，灰绿眼睛，左瞳外缘一圈深环。",
+      "next": "c3_q104"
+    },
+    "c3_q104": {
+      "id": "c3_q104",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "她没出声。医务舱的白灯落在她左侧头发上，那绺长发垂到下巴，位置和照片里分毫不差。压着纸角的手指上，白胶布被灯照得发亮。",
+      "next": "c3_q105"
+    },
+    "c3_q105": {
+      "id": "c3_q105",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "过了很久，她把两张纸叠齐，沿旧折痕折了三折，塞进救生背心内袋，按下扣子。手很稳。然后她抬头看你，一个字也没说。",
+      "next": "c3_q106"
+    },
+    "c3_q106": {
+      "id": "c3_q106",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "player",
+      "text": "“今晚要不要我去门口，把基廷拦在外面。”",
+      "next": "c3_q107"
+    },
+    "c3_q107": {
+      "id": "c3_q107",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“不用拦。他迟早要来核。”灯暗下一档，她的手在开关上停了两秒。\n“你留一会儿。我现在想有人在。”",
+      "next": "c3_q108"
+    },
+    "c3_q108": {
+      "id": "c3_q108",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "你没走，拉过桌边的折叠椅坐下。两个人中间隔着一张桌、两杯凉水。她两手搭在膝上，背挺得笔直，过了很久，肩膀才往下塌了一格。",
+      "next": "c3_q109"
+    },
+    "c3_q109": {
+      "id": "c3_q109",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉盯着桌沿，指尖在木纹上蹭了一下：“你小时候，有没有谁送过你一样东西，喜欢到一直留着？别人来要，你也舍不得还。”",
+      "next": "c3_q110"
+    },
+    "c3_q110": {
+      "id": "c3_q110",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "player",
+      "text": "“有。一件旧夹克，别人说是我哥的。袖口穿烂了，我也没还。”",
+      "next": "c3_q111"
+    },
+    "c3_q111": {
+      "id": "c3_q111",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "warm",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“都穿破了，还留着。”她摸到颈绳上的秒表，拇指在表壳上蹭了蹭，“这只是我原本带的，没刻字，一直停在零位。”\n她把表壳攥进掌心：“为什么到我手里，我还不知道。可我想一直带着。”",
+      "next": "c3_q112"
+    },
+    "c3_q112": {
+      "id": "c3_q112",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "走道尽头传来脚步声，经过门口，往舰桥去了。桌上两杯水早凉透。薇拉把一杯推到你面前，自己端起另一杯抿了一口，眉头皱紧，最后还是仰头喝干。",
+      "next": "c3_q113"
+    },
+    "c3_q113": {
+      "id": "c3_q113",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "medbay",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "system",
+      "text": "舰内广播：明日十八点三十分，港区民政所二楼，移交单核对。涉及人员提前十分钟到位。",
+      "next": "c3_ci01"
+    },
+    "c3_ci01": {
+      "id": "c3_ci01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "次日十八点半，澜港的雨细成雾。风把路面积水推出一层细纹，街灯亮了，临街店门还半敞着，报关行门口只剩几个人缩在檐下。基廷把核对地点钉在旧民政所二楼，理由摆得明白：户籍原件不能出港。规定就印在门口须知上，换地方得另行申请。",
+      "next": "c3_ci02"
+    },
+    "c3_ci02": {
+      "id": "c3_ci02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "基廷把两份文件并排摊开，纸角对着桌沿：“六年前，霜环外环失踪登记。薇拉·厄兰，二十四岁。”\n他一只手按住另一份：“本舰报到文件。薇拉·厄兰，AU-11，外貌约二十二。同一个名字，两份身份。今天核这个。”",
+      "next": "c3_ci02_b"
+    },
+    "c3_ci02_b": {
+      "id": "c3_ci02_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "二楼窗户朝着海，雨痕在玻璃上斜着往下爬。屋里摆了三张桌，印台、订书机、空白登记表各占一角。书记员把公章搁在桌沿，章柄朝外。这屋办事的人都懂，章摆在外头，是给来人看的。",
+      "next": "c3_ci03"
+    },
+    "c3_ci03": {
+      "id": "c3_ci03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "“身份栏暂挂，最终认定交档案室。”基廷翻出移交单，指尖点在编号上，“AU-11 随下一班交通艇当面核对，核完再登记编制。按安全处移交程序办。”",
+      "next": "c3_ci04"
+    },
+    "c3_ci04": {
+      "id": "c3_ci04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "player",
+      "text": "“交接单先给我看一遍。”",
+      "next": "c3_ci05"
+    },
+    "c3_ci05": {
+      "id": "c3_ci05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "单子两页。首页写移交事由、时间、接收单位；次页对方已经填好：接收条件、医学评估，底下还压着一行小字，核对期间不得担任机体操作岗。落款空着，等薇拉签。",
+      "next": "c3_ci06"
+    },
+    "c3_ci06": {
+      "id": "c3_ci06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉把两页逐字看完，手指压在第三行：“身份未核，所以撤下机体操作岗。这以前就有，还是专门加给我的？”",
+      "next": "c3_ci07"
+    },
+    "c3_ci07": {
+      "id": "c3_ci07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "“这次加的。”基廷的目光落在她手指上，“夜枭存着死航线第二段解码。核对期间禁你接触机体，防止解码被带走。”",
+      "next": "c3_ci08"
+    },
+    "c3_ci08": {
+      "id": "c3_ci08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉拿起笔，握了片刻：“命令是：明天早上六点，编号 AU-11 带个人物品登交通艇，接受身份核对，核对期间不得担任操作岗。是否执行。”她一字不差地复述完，连停顿都照着原文。",
+      "next": "c3_ci09"
+    },
+    "c3_ci09": {
+      "id": "c3_ci09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "基廷点头。窗外港区正在卸昨天的货，装卸轨的撞击声一波接一波传进来。纸上那行空白还空着，等第一个字落下去。",
+      "next": "c3_ci10"
+    },
+    "c3_ci10": {
+      "id": "c3_ci10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“我不想。”声音不高，也没加重。她把笔轻轻搁在纸上，笔身压住那行空白，笔尖朝外。",
+      "next": "c3_ci11"
+    },
+    "c3_ci11": {
+      "id": "c3_ci11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "基廷的手停在文件夹上，抬眼看向薇拉，等她往下说。门口，伊芙娜收住了脚步。",
+      "next": "c3_ci12"
+    },
+    "c3_ci12": {
+      "id": "c3_ci12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "“再说一遍，我记。”基廷把纸转到她面前，笔也推过去，“完整写进这一行。照原话，一个字别改。”",
+      "next": "c3_ci13"
+    },
+    "c3_ci13": {
+      "id": "c3_ci13",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“我不想被移交。核对在这儿做，该签的我签。”薇拉盖上笔帽，“我要留在夜枭上，叫什么名字也由我定。”\n她把笔放到纸的左侧，笔帽扣得严丝合缝。",
+      "next": "c3_ci14"
+    },
+    "c3_ci14": {
+      "id": "c3_ci14",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "基廷慢慢合上文件夹：“口头拒绝正式命令，列入现场记录。强制移交暂缓。”\n他看向门外，雨雾里人影晃动：“三家的人都在街上。现在动手，事情就大了。”",
+      "next": "c3_ci15"
+    },
+    "c3_ci15": {
+      "id": "c3_ci15",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "“今晚零点为限。之前把去向写在纸上，我照它往上递。”基廷把单子留在桌上，“逾时，就递原移交程序。想好再交。”",
+      "next": "c3_ci16"
+    },
+    "c3_ci16": {
+      "id": "c3_ci16",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "伊芙娜带上门，走廊里只剩你们三个人。楼下货车短促地鸣了一声笛，有人扯着嗓子喊货位号。澜港的日子照旧往下过，跟这间屋子没半点关系。",
+      "next": "c3_ci17"
+    },
+    "c3_ci17": {
+      "id": "c3_ci17",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“你的话我听见了。”伊芙娜看了眼表，“零点也是三边回复时限。他们盯着你，也盯着下一段解码。”\n“回船，把材料摊开。剩下的在那儿谈，别在别人屋檐下吵。”",
+      "next": "c3_inside01"
+    },
+    "c3_inside01": {
+      "id": "c3_inside01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "city",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "回到泊位，你们把今天摆上桌：基廷的移交单、赤垣货价表、灰塔收件编号、栈房死亡登记复印件。伊芙娜把原件锁进舰桥抽屉，钥匙挂回腰间；诺瓦将栈房复印件塞进证物袋，编号写上当天日期。基廷的时限还压在单子上：今晚零点，或者按程序递。",
+      "next": "c3_orb01"
+    },
+    "c3_orb01": {
+      "id": "c3_orb01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "渡鸦号已经进入沧澜轨道，主机熄火，按巡航姿态缓缓自转。二十一点四十分离港：船从三号泊位拖到长跑道尽头，两机挂架锁死，三台主机依次点火，甲板在 1.05 g 里猛震一下才抬头。澜港在雨幕里缩成一条橙色湿线。基廷带着文件夹随舰核对，港区来接人的交通艇被留在地面。伊芙娜把船带离泊位，下一场会谈就在本舰记录灯下展开。",
+      "next": "c3_orb02"
+    },
+    "c3_orb02": {
+      "id": "c3_orb02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "离港三十七分钟，重力回到 0.8 g。沧澜在舷窗下转成一道蓝白弧线，那颗苍白的卫星从右下角慢慢升起来。机库里，铎兰照汛前检修单把夜枭右腿外侧接口箱复位通电，接缝打上封印标记。维修记录写“汛前临时断电，复位通电”，值班签名栏里是薇拉的字。",
+      "next": "c3_orb03"
+    },
+    "c3_orb03": {
+      "id": "c3_orb03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“跟上来了。联合护航艇四十公里，灰塔观测艇十一公里。”两条跟踪线钉在主屏下方，地面频道也跟着亮起，“赤垣还在用三年前就该废的代号。这频道命倒长。”\n她扫了一眼射界：“两条艇都留在外面，等我们回话。”",
+      "next": "c3_br01"
+    },
+    "c3_br01": {
+      "id": "c3_br01",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "渡鸦号舰桥嵌在半环形操纵台中间。主屏切成三格：左格是澜湾风暴云图，右格钉着两条跟踪线，中格是舷外的行星弧线。船已经在轨道上，机库那两台机体锁死在架上。",
+      "next": "c3_br01_b"
+    },
+    "c3_br01_b": {
+      "id": "c3_br01_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "记录灯只亮两颗：一颗打战术台，一颗打主屏。座椅全转向屏幕，按键上贴着手写便签，日期还是昨天的。战术台上压着三份纸，磁扣各咬住蓝、暗红、橙三种纸边。",
+      "next": "c3_br02"
+    },
+    "c3_br02": {
+      "id": "c3_br02",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "第一份是基廷的移交单，两页，第三行那行小字还压在那儿。第二份是赤垣借军需栈房递来的接应线，写在货价表背面，头一句先问压舱矿石什么价。第三份是灰塔观测登记，七行条款，底下附着一张观测排期。",
+      "next": "c3_br03"
+    },
+    "c3_br03": {
+      "id": "c3_br03",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "基廷立在战术台侧边：“联合仍按当面核对办。保留编号，人在编制。移交期间不做医学处置，我签字担保。”\n他翻到第二页，指尖点在落款处：“你签这儿。”",
+      "next": "c3_br04"
+    },
+    "c3_br04": {
+      "id": "c3_br04",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "keating",
+      "text": "“若档案室认定你就是六年前失踪的那位，要按她的档案重登。”基廷的手指点过姓名和年龄栏，“名字留下，年龄更正，编制重排。签之前看清这条。”",
+      "next": "c3_br05"
+    },
+    "c3_br05": {
+      "id": "c3_br05",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "doran",
+      "text": "铎兰把货价表翻了个面，铜手指点在背面第三行：“接头词在这儿。那边认这个，人过去了再登记。”\n他把纸往前一推：“线接到底下栈房。真要在那边落脚，过冬的矿站、住人的屋子，都得自己找。”",
+      "next": "c3_br06"
+    },
+    "c3_br06": {
+      "id": "c3_br06",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "doran",
+      "text": "铜指节压着纸面：“我在那儿熬过冬。天黑得早，活计一分不少。饿得前胸贴后背，再难吃也得往下咽。”\n他抬眼看薇拉：“去了得从头认人、找活。这些账，也一并算进去。”",
+      "next": "c3_br07"
+    },
+    "c3_br07": {
+      "id": "c3_br07",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "诺瓦把第三份纸推过来，纸边添了两行批注：“灰塔要活体神经读数，三十天，每天两次。”\n她指甲划到第七行：“这里写可撤回，下一句却要先做医疗评估，评估人还归他们指定。得连起来看，别只读前半句。”",
+      "next": "c3_br08"
+    },
+    "c3_br08": {
+      "id": "c3_br08",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "“身份由观测局登记，不并进联合档案。这句是那边口头答的。”诺瓦点了点批注，“我让他们补书面确认。纸到了，再拿它当保证。”",
+      "next": "c3_br09"
+    },
+    "c3_br09": {
+      "id": "c3_br09",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "伊芙娜立在战术台后：“还可以留船。联合移交单、赤垣接应线、灰塔排期，三条路都还挂着。”\n她望向舷窗：“守轨道锚位，等天气，也盯他们的动静。这段日子，船得扛住。”",
+      "next": "c3_br09_b"
+    },
+    "c3_br09_b": {
+      "id": "c3_br09_b",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "通讯台开着三个窄带频道，各留一条最低接收线。蓝线挂着安全处呼号，暗红线挂一段货价，橙线每十分钟吐一次对时脉冲。三条线都没人说话，舱里静得只剩三颗小灯挨个明灭。",
+      "next": "c3_br10"
+    },
+    "c3_br10": {
+      "id": "c3_br10",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“你在民政所说的，我原话递上去。”伊芙娜看着薇拉，“三家要求一起附上，零点前送出。他们各自盯着什么，摆到一张桌上，看得清楚。”",
+      "next": "c3_br11"
+    },
+    "c3_br11": {
+      "id": "c3_br11",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉逐行读完，手掌压住三份纸：“联合核完，把我派去哪儿？赤垣那边，做什么才住得下来？”\n她把灰塔那份拨到灯下：“这里有三十天。到期能不能直接走，还要等谁评估？”\n“这些问清楚，我才好选。”",
+      "next": "c3_br12"
+    },
+    "c3_br12": {
+      "id": "c3_br12",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“零点以前，把条件、期限、能带的东西写全。夜枭先留船上。”薇拉把笔帽拧开，“材料齐了，我定去向。”",
+      "next": "c3_br13"
+    },
+    "c3_br13": {
+      "id": "c3_br13",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "主屏右下角的时间跳到二十三点四十七。三份纸摊在战术台上，磁扣各压一角。基廷站着，铎兰坐着，诺瓦翻开观测板又合上。苍白的卫星滑出画面边缘，两条跟踪线一条没灭，地面频道还亮着。",
+      "next": "c3_br14"
+    },
+    "c3_br14": {
+      "id": "c3_br14",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "伊芙娜转向你：“轮到我们回话。你提这条船下一步怎么走，三边都听着。别替他们省话。”",
+      "next": "c3_choice_name"
+    },
+    "c3_choice_name": {
+      "id": "c3_choice_name",
+      "kind": "choice",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "三份纸压在战术台中央，蓝、暗红、橙三色纸边露在外头。薇拉站在对面，笔帽拧开，笔尖悬着，等你给这条船一个答复。",
+      "choices": [
+        {
+          "id": "c3_nm_concord",
+          "label": "把联合那页推过去：改成随本舰核对，由薇拉本人签字。",
+          "next": "c3_nm_a1",
+          "reaction": "基廷翻正第二页，划掉“随交通艇回档案室”，改成“随船至联合港当面核对”。改完，他把笔递过来，笔尖朝自己。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vera_true_name_known",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "vera_refused_once",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "bridge_coordinates",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "concord",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "c3_nm_scarlet",
+          "label": "把货价表交给她，让她自己定走不走那条不画进图的路。",
+          "next": "c3_nm_b1",
+          "reaction": "铎兰把货价表推到薇拉面前，工具箱钥匙往纸边一搁，伸手压住被风扇掀起的纸角。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vera_true_name_known",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "vera_refused_once",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "bridge_coordinates",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "scarlet",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "c3_nm_spire",
+          "label": "接灰塔条件：观测单元装在本舰，船上远程配合排期。",
+          "next": "c3_nm_c1",
+          "reaction": "诺瓦把“本舰远程观测”的答复和补充要求赶在零点前发出去。二十分钟后回执进来：同意排期后移、单元装船，但要一名常驻技术员。诺瓦应声：“我来。”",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vera_true_name_known",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "vera_refused_once",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "bridge_coordinates",
+              "value": true
+            },
+            {
+              "type": "standing",
+              "who": "spire",
+              "amount": 2
+            }
+          ]
+        },
+        {
+          "id": "c3_nm_aboard",
+          "label": "三份先放着。船守轨道锚位，等薇拉拿全条件，同时盯三边动静。",
+          "next": "c3_nm_d1",
+          "reaction": "三份纸留在台心，一只磁扣压住三角。基廷看了两秒，扣上文件夹；铎兰把货价表折回原痕；诺瓦往观测局频道发回一行：暂缓。",
+          "effects": [
+            {
+              "type": "flag",
+              "key": "vera_true_name_known",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "vera_refused_once",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "bridge_coordinates",
+              "value": true
+            },
+            {
+              "type": "flag",
+              "key": "crew_split",
+              "value": true
+            }
+          ]
+        }
+      ]
+    },
+    "c3_nm_a1": {
+      "id": "c3_nm_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉翻到第二页，在追加要求栏写下两行：核对过程本人在场；结果出来前，AU-11 不撤销。\n她签上名，把笔推回去，手指压着新写的墨迹：“两行和正文一起递。”",
+      "next": "c3_nm_a2"
+    },
+    "c3_nm_a2": {
+      "id": "c3_nm_a2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "基廷撕下移交单首页副本，对折塞进文件夹内侧。他说这份附件单独递，不并进原来两份。伊芙娜在战术台下按了两键，重开一颗记录灯，白光照亮台面。",
+      "next": "c3_ret_a1"
+    },
+    "c3_ret_a1": {
+      "id": "c3_ret_a1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "quarters",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "会谈散后，薇拉自己回住舱，带上该带的：两份复印件、两只秒表、写到第一页的小本子。她没收拾行李，只把床铺叠平，借来的杯子放回架上。经过机库，又在检修单上确认接口箱那一栏，签名写“随船核对”。",
+      "next": "c3_ship_concord"
+    },
+    "c3_nm_b1": {
+      "id": "c3_nm_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉把背面三行读了两遍，手指停在第3行接头词上：“安顿的事我记着。先从登记名字开始，我想去试。”\n她折好货价表，和两份复印件一起塞进背心内袋，按上扣子。",
+      "next": "c3_nm_b2"
+    },
+    "c3_nm_b2": {
+      "id": "c3_nm_b2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "doran",
+      "text": "铎兰把工具箱钥匙挂回腰带：“这条线我走过三回。送货，接人，还有一回……领遗体。”\n他顿了顿，铜手指在腰带上敲了一下：“半路想回来，就让当地人找阿吉斯。话能传到我这儿。”",
+      "next": "c3_ret_b1"
+    },
+    "c3_ret_b1": {
+      "id": "c3_ret_b1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "次日午后，一条没有编号的小艇从渡鸦号轨道下降，落在澜湾外湾浮标北侧。渡鸦号守着锚位，按约定无线电静默。一个半小时后，小艇靠回舷梯，薇拉自己跨进舱。她靴上沾着水泥灰，袖口带着渔货舱的腥味，内袋多了一张字条：此接应线自今日起存在。\n“接上了。”她抬眼看你，“那边有人认得我了。”",
+      "next": "c3_ret_b2"
+    },
+    "c3_ret_b2": {
+      "id": "c3_ret_b2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "又过了一夜。凌晨转移窗口打开，渡鸦号抬升航位，澜湾的雨带从舷窗边一点点退远。主循环降到低档，铎兰把工具箱第二格锁进三号货舱柜子，钥匙挂回原处。那半格空位还留着，标签平贴在格沿。",
+      "next": "c3_ship_scarlet"
+    },
+    "c3_nm_c1": {
+      "id": "c3_nm_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "薇拉把第七条重读一遍，在空白处补上一句：每一条观测读数，都要有她本人的接收记录。\n“原七条，加这条，一起生效。”她签完名把纸推回去，“以后要改，也得先经我同意。”",
+      "next": "c3_nm_c2"
+    },
+    "c3_nm_c2": {
+      "id": "c3_nm_c2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "nova",
+      "text": "诺瓦在技术员栏填上自己的名字：“我陪你做完三十天。他们给技术员空着期限，我补上了，跟观测期一起结束。”\n她把两行批注推给薇拉：“三十天以后还要人，另写申请。”",
+      "next": "c3_ret_c1"
+    },
+    "c3_ret_c1": {
+      "id": "c3_ret_c1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "观测单元最后还是上了舰：主桅后的伸缩臂腾出一格，灰塔箱体焊在减震托架上，线缆穿过舱壁，接进诺瓦的观测台。\n装完，诺瓦让薇拉亲手接第一条数据线：“拔下来，再接一次。拆装都得在你手上过一遍。”",
+      "next": "c3_ret_c2"
+    },
+    "c3_ret_c2": {
+      "id": "c3_ret_c2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "入轨第二夜，渡鸦号在晨昏线外调了一次姿态。观测箱挂在船外，泛着一层冷光。薇拉把第一组读数念了两遍：一遍给诺瓦，一遍给记录器。锚链第二段解码只交一半，另一半留在夜枭存储器里，读取口令写在她自己的本子上。",
+      "next": "c3_ship_spire"
+    },
+    "c3_nm_d1": {
+      "id": "c3_nm_d1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "vera",
+      "text": "“我现在不选哪家。等空着的地方补齐，再来问我。没补齐，谁也别替我填。”",
+      "next": "c3_nm_d2"
+    },
+    "c3_nm_d2": {
+      "id": "c3_nm_d2",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "serious",
+      "tone": "duty",
+      "speaker": "ivna",
+      "text": "“我就报：三方同时要人，船上暂未决定。”伊芙娜收拢三份材料，“守轨道锚位，等天气，看他们怎么回。”\n她看向铎兰：“你不是说要回赤垣一句？”",
+      "next": "c3_nm_d3"
+    },
+    "c3_nm_d3": {
+      "id": "c3_nm_d3",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "doran",
+      "text": "“回。船还在，货没定。”铎兰把折好的货价表塞进工装口袋，“听见这句，他们就懂了。都是干活的，不用把话说透。”",
+      "next": "c3_ret_d1"
+    },
+    "c3_ret_d1": {
+      "id": "c3_ret_d1",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "orbit",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "二十六小时后，风暴带扫过澜湾，港区的引导灯重新亮起来。渡鸦号还守在锚位，等来的还是那三份没补齐条件的请求。机库接口箱早就通了电；值班表上，伊芙娜和铎兰被排进不同班次，两个人都签了字。",
+      "next": "c3_ship_neutral"
+    },
+    "c3_ship_concord": {
+      "id": "c3_ship_concord",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "零点前，基廷把改过的移交单副本留在舰桥。伊芙娜把下一段转移航向敲进导航核心：先去联合港外汇合点，再定后续。锚链第二段解码留船，读取要你和诺瓦两组口令。薇拉在机库补签汛前检修单：夜枭右腿外侧接口箱已通电，接缝封印完好。",
+      "next": "out_ch3_concord"
+    },
+    "c3_ship_scarlet": {
+      "id": "c3_ship_scarlet",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "接头完成的确认经澜港军需栈房转来，附了下次联络频率。薇拉把频率抄在手写字条背面，收回内袋。伊芙娜替她收起用过的备用手电，铎兰去核回艇油耗。导航核心里的锚链第二段解码多了一份改写过的通航记录：矿物名对不上，电码对得上。",
+      "next": "out_ch3_scarlet"
+    },
+    "c3_ship_spire": {
+      "id": "c3_ship_spire",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "半小时后，安装回执进来：观测单元登记在舰，常驻技术员诺瓦，期限三十天。诺瓦打印两份，一份给薇拉，一份贴到舰桥便签板底下，磁扣压住四角。夜枭存储器留锚链第二段一半解码，读取口令写在薇拉的本子上。",
+      "next": "out_ch3_spire"
+    },
+    "c3_ship_neutral": {
+      "id": "c3_ship_neutral",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "text": "值更交接时，三份没签字的要求还压在战术台上，磁扣各压一角。伊芙娜下令任何人不得私下接三方通讯，铎兰当场说做不到，两个人谁也没收回这话。机库里，夜枭右腿外侧接口箱照汛前检修单通了电，封条完好，签名栏里是薇拉的字。",
+      "next": "out_ch3_neutral"
+    },
+    "out_ch3_concord": {
+      "id": "out_ch3_concord",
+      "kind": "chapterOutcome",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "outcomeId": "out_ch3_concord",
+      "continuesTo": "ch04",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "out_ch3_concord",
+          "value": true
+        },
+        {
+          "type": "standing",
+          "who": "concord",
+          "amount": 1
+        }
+      ],
+      "text": "凌晨窗口打开，渡鸦号沿沧澜轨道滑向联合港外汇合点。护航艇留在四十公里外，不进射界，也不走。移交单改成了“随船核对”，第三行小字划掉，旁边是薇拉手写的两行要求。结果出来前，船上谁都不许替她念那个名字。机库接口箱通电，封印完好。薇拉把签过的核对页夹进夜枭检查夹，回到二号位。下次核对，她要亲手交出这页。",
+      "next": null
+    },
+    "out_ch3_scarlet": {
+      "id": "out_ch3_scarlet",
+      "kind": "chapterOutcome",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "outcomeId": "out_ch3_scarlet",
+      "continuesTo": "ch04",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "out_ch3_scarlet",
+          "value": true
+        },
+        {
+          "type": "standing",
+          "who": "scarlet",
+          "amount": 1
+        }
+      ],
+      "text": "赤垣那条接应线上，有人认出了薇拉。她离船一个半小时，回来时靴上沾着港区水泥灰，字条收在背心内袋。导航核心的通航记录被改写了一行：矿物名不符，电码相符。凌晨窗口打开，渡鸦号离开澜湾锚位，沿轨道抬升。接口箱通电，封印完好。薇拉回到二号位，把频率存进私人终端。往后再问路，频道那头有人认她的声音。",
+      "next": null
+    },
+    "out_ch3_spire": {
+      "id": "out_ch3_spire",
+      "kind": "chapterOutcome",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "outcomeId": "out_ch3_spire",
+      "continuesTo": "ch04",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "out_ch3_spire",
+          "value": true
+        },
+        {
+          "type": "standing",
+          "who": "spire",
+          "amount": 1
+        }
+      ],
+      "text": "当夜，渡鸦号带着三十天观测条款留在沧澜轨道，观测单元装在主桅后的伸缩臂上。条款贴在显眼处，第七行底下多了两行诺瓦手写的批注。夜枭存储器留一半解码；机库接口箱通电，封印完好。夜班开始，薇拉带着写有读取口令的本子坐进二号位。诺瓦来取副本，先敲了敲台边，等她翻到授权页。",
+      "next": null
+    },
+    "out_ch3_neutral": {
+      "id": "out_ch3_neutral",
+      "kind": "chapterOutcome",
+      "chapter": "ch03",
+      "scene": "bridge",
+      "expression": "neutral",
+      "tone": "duty",
+      "speaker": "narration",
+      "outcomeId": "out_ch3_neutral",
+      "continuesTo": "ch04",
+      "onEnter": [
+        {
+          "type": "flag",
+          "key": "out_ch3_neutral",
+          "value": true
+        },
+        {
+          "type": "flag",
+          "key": "crew_split",
+          "value": true
+        }
+      ],
+      "text": "渡鸦号停在沧澜轨道锚位，行星下方的雨带慢慢散开。三份没签字的要求留在舰桥战术台，磁扣压着纸角。讨论收了尾，舰桥排下一班值更。舷窗外的苍白卫星转过去时，值班表上两个挨着的名字，已经被分进了不同班次。",
+      "next": null
+    },
+    "v6_c3_coast_overnight": {
+      "id": "v6_c3_coast_overnight",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "scene": "quarters_closed",
+      "speaker": "narration",
+      "expression": "neutral",
+      "tone": "off_duty",
+      "text": "回舰后，你把沾满沙的鞋踢在门边，拉上遮光帘。走廊里有人来还两只保温壶，壶盖磕在一起，叮的一声。\n次日清晨，诺瓦拎着记录仪等在舱门外。她先朝你举了举手里那只满壶，又拿下巴指了指通往码头的走道。",
+      "next": "c3_sf01"
+    },
+    "c3_cy12_v8_doran": {
+      "id": "c3_cy12_v8_doran",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "speaker": "doran",
+      "scene": "city",
+      "tone": "duty",
+      "expression": "neutral",
+      "text": "铎兰把工具一件件收进包里，最后用力扣紧袋口：“先放栈房。街上有人听得懂，会顺着他们那条线传出去。”",
+      "next": "c3_cy13_b"
+    },
+    "c3_rp04_v8_vera": {
+      "id": "c3_rp04_v8_vera",
+      "kind": "dialogue",
+      "chapter": "ch03",
+      "speaker": "vera",
+      "scene": "hangar",
+      "tone": "off_duty",
+      "expression": "neutral",
+      "text": "薇拉抿了一小口，停了一拍：“这回正好。”她把杯子往桌子中间推了半寸，眼神扫过你们，示意都尝尝。",
+      "next": "c3_rp05"
     }
   }
 };

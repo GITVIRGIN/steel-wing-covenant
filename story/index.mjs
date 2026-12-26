@@ -1,11 +1,8 @@
-// 钢翼盟约 — 故事数据聚合器
+// 钢翼盟约 — 故事数据聚合器（V9 单一事实源版，已移除多层运行时补丁）
 //
-// 把固定目录（catalog）/ 世界（world）/ 角色（characters）/ 场景登记（scenes）与
-// 真正写好的章节模块（chapters/chNN.mjs）合并成一个 STORY 对象。
-// 只有 manifest.mjs 里状态不是 'not-authored' 的章节才会被加载——缺章节不会产生
-// 404、空壳或断链；运行时会照常渲染已经写好的内容。
-//
-// 本文件不做任何 DOM/存储/网络访问（纯数据聚合，宿主与测试都可以直接 import）。
+// 本文件只做纯数据聚合（无 DOM / 存储 / 网络访问），可直接被浏览器与 Node 测试 import。
+// 所有历史修订（v6 / v7 / v8）已烘焙进 chapters/ch01..ch09.mjs、knowledge-reveals.mjs
+// 与 presentation-data.mjs。
 
 import {
   STORY_ID,
@@ -24,12 +21,7 @@ import { CHARACTER_STATUS_RULES } from './character-status.mjs';
 import { ENTITIES, FACTIONS, ECHOES, WORLD_FACTS, ANTAGONISTS } from './world.mjs';
 import { SCENES, SCENE_IDS, MASTER_REFERENCES } from './scenes.mjs';
 import { PRESENTATION_DATA } from './presentation-data.mjs';
-import { STORY_REVISIONS } from './revisions-v6/index.mjs';
-import { STORY_REVISIONS_V7 } from './revisions-v7/index.mjs';
-import { STORY_REVISIONS_V8 } from './revisions-v8/index.mjs';
-import { applyReviewedFixesV8, KNOWLEDGE_REVEALS_V8 } from './revisions-v8/reviewed-fixes.mjs';
-import { reviseChapters } from './revision-runtime.mjs';
-import { applySceneCutsV7 } from './scene-cuts-v7.mjs';
+import { KNOWLEDGE_REVEALS } from './knowledge-reveals.mjs';
 import {
   CHAPTER_MODULES,
   CHAPTER_READINESS,
@@ -56,16 +48,7 @@ for (const id of READY_CHAPTER_IDS) {
   }
 }
 
-const previousRevision = reviseChapters(loadedChapters, STORY_REVISIONS);
-const v7Revision = applySceneCutsV7(reviseChapters(previousRevision.chapters, STORY_REVISIONS_V7));
-// V8 只改文字，必须排在镜头切分之后：切分会拆出 c1_v7_* 等新节点并截断源节点正文，
-// 润色的目标 id 与文本要以切分产物为准，否则锚点会被改写导致切分静默失效。
-const currentRevision = applyReviewedFixesV8(reviseChapters(v7Revision.chapters, STORY_REVISIONS_V8));
-const revised = { ...currentRevision,
-  issues:[...previousRevision.issues,...v7Revision.issues,...currentRevision.issues],
-  directions:{...previousRevision.directions,...v7Revision.directions,...currentRevision.directions}
-};
-const buildIssues = [...revised.issues];
+const buildIssues = [];
 for (const failure of loadFailures) {
   buildIssues.push(`章节模块加载失败 ${failure.id}: ${failure.reason}`);
 }
@@ -75,7 +58,7 @@ const chapterOutcomes = {};
 const finalEndings = {};
 const chapterRecords = [];
 
-for (const chapter of revised.chapters) {
+for (const chapter of loadedChapters) {
   const catalogEntry = getChapterMeta(chapter.id);
   if (!catalogEntry) buildIssues.push(`章节不在目录里: ${chapter.id}`);
   if (catalogEntry && catalogEntry.nodeIdPrefix && chapter.nodeIdPrefix && catalogEntry.nodeIdPrefix !== chapter.nodeIdPrefix) {
@@ -97,7 +80,7 @@ for (const chapter of revised.chapters) {
   }
   for (const [endingId, meta] of Object.entries(chapter.endings || {})) {
     if (finalEndings[endingId] || chapterOutcomes[endingId]) buildIssues.push(`终章结局 id 重复: ${endingId}`);
-    finalEndings[endingId] = { id: endingId, chapter: chapter.id, classification:'ordinary', ...meta };
+    finalEndings[endingId] = { id: endingId, chapter: chapter.id, classification: 'ordinary', ...meta };
   }
 
   const outcomeNodeIds = Array.isArray(chapter.outcomeNodeIds) ? [...chapter.outcomeNodeIds] : [];
@@ -105,6 +88,7 @@ for (const chapter of revised.chapters) {
     if (!chapter.nodes[nodeId]) buildIssues.push(`章末结果节点缺失: ${chapter.id} -> ${nodeId}`);
   }
 
+  const nodeValues = Object.values(chapter.nodes || {});
   chapterRecords.push({
     id: chapter.id,
     number: chapter.number,
@@ -115,21 +99,23 @@ for (const chapter of revised.chapters) {
     nextChapter: chapter.nextChapter || (catalogEntry ? catalogEntry.nextChapter : null),
     status: chapter.status || CHAPTER_READINESS[chapter.id] || 'draft',
     present: true,
-    nodeCount: Object.keys(chapter.nodes || {}).length,
+    nodeCount: nodeValues.length,
     decisionCount: Array.isArray(chapter.decisions) ? chapter.decisions.length : 0,
     scenes: Array.isArray(chapter.scenes) ? [...chapter.scenes] : [],
     outcomeNodeIds,
     contentTarget: chapter.contentTarget || (catalogEntry ? catalogEntry.contentTarget : null),
-    // Preserve historical path measurements separately from the revised corpus.
     baselineContentActual: chapter.contentActual || catalogEntry?.contentActual || null,
     contentActual: {
-      nodes:Object.keys(chapter.nodes).length,
-      choices:Object.values(chapter.nodes).filter(n=>n.choices).length,
-      choiceOptions:Object.values(chapter.nodes).reduce((sum,n)=>sum+(n.choices?.length||0),0),
-      endings:Object.values(chapter.nodes).filter(n=>n.kind==='ending').length,
-      corpusCjk:Object.values(chapter.nodes).reduce((sum,n)=>sum+[n.text,...(n.variants||[]).map(v=>v.text),...(n.choices||[]).flatMap(c=>[c.label,c.reaction])]
-        .reduce((count,text)=>count+(String(text||'').match(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/g)||[]).length,0),0),
-      method:'当前修订节点及语料的静态计数，含互斥分支；不表示单线篇幅或游玩时长。'
+      nodes: nodeValues.length,
+      choices: nodeValues.filter(n => n.choices).length,
+      choiceOptions: nodeValues.reduce((sum, n) => sum + (n.choices?.length || 0), 0),
+      endings: nodeValues.filter(n => n.kind === 'ending').length,
+      corpusCjk: nodeValues.reduce((sum, n) => sum + [
+        n.text,
+        ...(n.variants || []).map(v => v.text),
+        ...(n.choices || []).flatMap(c => [c.label, c.reaction])
+      ].reduce((count, text) => count + (String(text || '').match(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/g) || []).length, 0), 0),
+      method: '当前节点及语料的静态计数，含互斥分支；不表示单线篇幅或游玩时长。'
     },
     startSituation: catalogEntry ? catalogEntry.startSituation : null,
     endSituation: catalogEntry ? catalogEntry.endSituation : null
@@ -160,8 +146,7 @@ for (const catalogEntry of CHAPTER_CATALOG) {
 }
 chapterRecords.sort((a, b) => a.number - b.number);
 
-// 第一章的节点顺序：用于回放与宿主核查，不影响跳转（跨章推进以章末继续点为准）
-const firstChapterModule = revised.chapters.find((chapter) => chapter.number === 1);
+const firstChapterModule = loadedChapters.find((chapter) => chapter.number === 1);
 const linearOrder = Array.isArray(firstChapterModule && firstChapterModule.linearOrder)
   ? [...firstChapterModule.linearOrder]
   : Object.keys(nodes);
@@ -192,9 +177,9 @@ const firstCatalog = CHAPTER_CATALOG[0];
 
 export const STORY = {
   id: STORY_ID,
-  knowledgeReveals: KNOWLEDGE_REVEALS_V8,
+  knowledgeReveals: KNOWLEDGE_REVEALS,
   bridgeAccounting: true,
-  runtimeProducedFlags:['ev6_ledger_version','ev6_w9_needs_legacy_prepare'],
+  runtimeProducedFlags: ['ev6_ledger_version', 'ev6_w9_needs_legacy_prepare'],
   schemaVersion: STORY_SCHEMA,
   storyVersion: STORY_VERSION,
   slice: allComplete ? 'full-campaign' : `chapter-preview-${CAMPAIGN_READINESS.chaptersPresent.join('+') || 'none'}`,
@@ -211,13 +196,12 @@ export const STORY = {
   },
   defaultCallsign: '牧星',
   startId: START_NODE_ID,
-  // endingIds 保留旧语义：所有"走到这里就停下来结算"的节点 id（当前只有第一章四个章末结果）
   endingIds: terminalNodeIds,
   terminalNodeIds,
   nodes,
   characters: CHARACTERS,
   characterStatusRules: CHARACTER_STATUS_RULES,
-  presentation: {...PRESENTATION_DATA, directions: {...PRESENTATION_DATA.directions, ...revised.directions}},
+  presentation: { ...PRESENTATION_DATA, directions: { ...(PRESENTATION_DATA.directions || {}) } },
   companionIds: [...COMPANION_IDS],
   opponentIds: [...OPPONENT_IDS],
   npcIds: [...NPC_IDS],

@@ -17,6 +17,7 @@
 //     绝不拿别的场景或"只有一台机体"的画面顶替）。
 
 import {STORY_SHOTS_V7} from './scene-shots-v7.mjs';
+import {STORY_SHOTS_V9} from './scene-shots-v9.mjs';
 export const SCENES = {
   hangar: {
     id: 'hangar',
@@ -33,10 +34,10 @@ export const SCENES = {
   },
   hold: {
     id: 'hold',
-    file: 'assets/hangar.png',
+    file: 'assets/fullgame/bg-hold.webp',
     status: 'delivered',
     location: '渡鸦号 · 三号货舱',
-    environment: '与三号机库同尺度的工业舱：压力门、吊索、货架与封存区（美术契约允许与机库共用同一张图）',
+    environment: '独立货舱与封存区：钢制货架、粗重吊索、厚重压力舱门、旧缆绳固定的货箱封存区，仅开一半顶灯与低位琥珀警示灯',
     timeLight: '舰内恒定；封存区只开一半工作灯',
     gravity: '0.8 g',
     visibleEntities: ['ship-raven', 'prop-xr07', 'character-doran', 'character-nova', 'character-ivna'],
@@ -45,11 +46,11 @@ export const SCENES = {
   },
   workshop: {
     id: 'workshop',
-    file: 'assets/hangar.png',
+    file: 'assets/fullgame/bg-workshop.webp',
     status: 'delivered',
     location: '渡鸦号 · 三号机库（机修长工作区）',
-    environment: '机库靠里的一段：工具箱、台钳、拆下来的装甲板与铺开的零件（与机库共用同一张图）',
-    timeLight: '舰内恒定；工作灯只留一半，台面上单独一盏',
+    environment: '独立机修工作台：台钳、拆下来的浅灰左肩装甲板与撞击裂口、双层旧工具箱、螺栓垫片、磁扣杯与单盏暖黄工作灯',
+    timeLight: '舰内恒定；背景机库半暗，工作台上单独一盏暖灯',
     gravity: '0.8 g',
     visibleEntities: ['ship-raven', 'mecha-graykite', 'character-doran'],
     constraints: ['不得替换成起居舱或医务舱', '不得出现武器特写'],
@@ -330,8 +331,9 @@ SCENES.coast_night = {
  plotUse:['独立路线当晚的近岸拖架作业']
 };
 SCENES.shore_receiver = {
- ...SCENES.ground_workshop,id:'shore_receiver',location:'沧澜港 · 岸端接收间工作台',
- environment:'岸上仪器工作台的近处：台钳、机具和高处磨砂窗；接收指示器与交接板在画外。',
+ id:'shore_receiver',file:'assets/fullgame/bg-shore_receiver.webp',status:'delivered',location:'沧澜港 · 岸端接收间工作台',
+ environment:'独立岸端接收间：靠墙一排型号各异的旧航标信号指示器与指针表盘、值班桌与图纸、高处磨砂玻璃窗透入冷蓝港灯。',
+ timeLight:'暖黄仪表灯与窗外冷蓝港灯',gravity:'行星地表重力',
  visibleEntities:['character-vera','character-nova','character-doran'],plotUse:['岸端轮值与指示器校对']
 };
 
@@ -346,10 +348,25 @@ const DEPICTED_FACTS = {
   ship_rail_harbor:{verified:true,entities:[],note:'原封闭舱廊，无人，窗外山岸港灯和水面。'},
   messhall_closed:{verified:true,entities:[],note:'原餐厅，无人，两扇舷窗完全闭帘。'},
   coast_night:{verified:true,entities:[],note:'原海堤、山岸及吊车夜景，一颗月亮，无太阳、无人。'},
-  shore_receiver:{verified:true,entities:[],note:'复用已目视核对的普通工坊近工作台，接收仪器留在画外。'},
+  shore_receiver:{verified:true,entities:[],note:'V9 独立新图已目视核验：靠墙一排旧式航标信号指示器与表盘、值班桌图纸及磨砂高窗，无人、无太空舷窗。'},
   ground_workshop:{verified:true,entities:[],note:'已看实际图：普通工作台与机具、磨砂高窗，无人、无机甲、无太空视图。'},
   shoreside_room:{verified:true,entities:[],note:'已看实际图：普通地面单人房与夜间港巷，无人、无飞船舷窗。'},
   quarters_closed: {verified:true,entities:[],note:'按原住舱背景只改闭帘；床、桌、杯、椅、门和灯光保持原布局，图中无人且不展示舷窗外环境。'},
+  battle:{verified:true,entities:['ship-raven','mecha-graykite','drone-mothership'],note:'已目视核验：轨道交战空域、碎石环带、战舰与机体曳光，无行星地表。'},
+  messhall:{verified:true,entities:[],note:'已目视核验：暖色长桌、取餐台、水壶与深空舷窗，无人。'},
+  ship_rail:{verified:true,entities:[],note:'已目视核验：封闭加压观察廊、玻璃内侧栏杆，窗外行星弧与单颗卫星，无人。'},
+  bridge:{verified:true,entities:[],note:'已目视核验：老式按键半环形操控台与座椅，窗外行星弧与单颗卫星，无人。'},
+  quarters:{verified:true,entities:[],note:'已目视核验：窄长单人住舱、折叠床、小桌与圆形舷窗，无人，非医务舱。'},
+  medbay:{verified:true,entities:[],note:'已目视核验：固定检查床、监护仪、隔帘与耗材柜，无人，与机库完全独立。'},
+  orbit:{verified:true,entities:['ship-raven'],note:'已目视核验：无战斗轨道、渡鸦号轮廓、无环行星弧线与单颗苍白卫星。'},
+  planet_approach:{verified:true,entities:['ship-raven'],note:'已目视核验：沧澜星蓝色海洋与大陆、单颗卫星，渡鸦号接近视图，无行星环。'},
+  city:{verified:true,entities:[],note:'已目视核验：雨后黄昏海港街角、装卸轨与港吊轮廓，无人，无现实地标文字。'},
+  coast:{verified:true,entities:[],note:'已目视核验：防潮堤、礁石、黄昏海面、港区吊车与单颗卫星，无人。'},
+  surface:{verified:true,entities:['ship-raven'],note:'已目视核验：高地停机坪上停泊着渡鸦号，背景为海湾与单颗卫星；无战斗痕迹。'},
+  landbattle:{verified:true,entities:['mecha-graykite','mecha-nightowl'],note:'已目视核验：台地与港区之间两机并立、扬尘与低空火线，昼间地面战。'},
+  seabattle:{verified:true,entities:['ship-raven','mecha-graykite','mecha-nightowl'],note:'已目视核验：渡鸦号破浪与两机掠海、远处港区火光与烟柱，黄昏海战。'},
+  commandroom:{verified:true,entities:[],note:'已目视核验：封闭作战会议室、长桌蓝光投影图与座椅，无舰桥舷窗，无人。'},
+  reactor:{verified:true,entities:[],note:'已目视核验：冷蓝主回路反应堆与检修走道、警示栏杆，无人，无夸张爆燃。'},
   hangar: {
     verified: true,
     entities: ['mecha-graykite'],
@@ -368,17 +385,21 @@ const DEPICTED_FACTS = {
   hold: {
     verified: true,
     entities: [],
-    note: 'hold 复用 hangar.png：图上没有 XR-07、没有夜枭，也没有可辨认的驾驶员脸；这些人/物只是剧情上在场。'
+    note: 'V9 独立新图已目视核验：钢制货架、粗重吊索、压力舱门与封存区货箱，半亮冷白顶灯与低位琥珀灯带，无人、无水印。'
   },
   workshop: {
     verified: true,
-    entities: ['mecha-graykite'],
-    note: 'workshop 复用 hangar.png：图上只有灰鸢；铎兰与夜枭都只是剧情上在场。'
+    entities: [],
+    note: 'V9 独立新图已目视核验：机修工作台、台钳、带裂口的浅灰左肩装甲板、双层工具箱露出黄便签、磁扣杯与暖黄台灯，无人、无水印。'
   }
 };
 
 for (const [id,scene] of Object.entries(STORY_SHOTS_V7)) {
   if (SCENES[id]) throw new Error('Duplicate story shot: '+id);
+  SCENES[id]={id,...scene};
+}
+for (const [id,scene] of Object.entries(STORY_SHOTS_V9)) {
+  if (SCENES[id]) throw new Error('Duplicate story shot v9: '+id);
   SCENES[id]={id,...scene};
 }
 for (const scene of Object.values(SCENES)) {
